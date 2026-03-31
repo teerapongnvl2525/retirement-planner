@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Retirement Planner v8</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c14; --surface:#0d1421; --surface2:#121a2d;
+  --border:#1e2d47; --border2:#263650;
+  --gold:#e8b84b; --gold2:#f5d07a;
+  --green:#3dd68c; --blue:#4d9fff; --purple:#9b7dff;
+  --orange:#ff8c42; --red:#ff5e5e; --pink:#ff6eb4;
+  --text:#e8edf5; --muted:#5a7090; --muted2:#3a5070;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);padding:0;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 60% 40% at 15% 10%,rgba(232,184,75,.07) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 60% at 85% 85%,rgba(77,159,255,.05) 0%,transparent 60%);
+  pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:20px 16px 50px;}
+
+/* HEADER */
+.hdr{text-align:center;padding:22px 0 18px;}
+.hdr .badge{display:inline-flex;align-items:center;gap:5px;background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.25);border-radius:999px;padding:3px 14px;font-size:.6rem;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:10px;}
+.hdr h1{font-family:'Instrument Serif',serif;font-size:1.75rem;line-height:1.2;margin-bottom:5px;}
+.hdr h1 em{color:var(--gold);font-style:italic;}
+.hdr p{font-size:.68rem;color:var(--muted);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px;margin-bottom:12px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+.card-title{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.card-title::before{content:'';width:3px;height:10px;background:var(--gold);border-radius:2px;}
+
+/* HYBRID INPUT GROUP */
+.ig{margin-bottom:13px;}
+.ilabel{font-size:.66rem;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
+.ilabel .linfo{display:inline-flex;align-items:center;gap:4px;}
+.ilabel .lv{font-family:'DM Mono',monospace;color:var(--gold);font-size:.7rem;}
+.slider-row{display:flex;align-items:center;gap:8px;}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;background:var(--border2);border-radius:2px;outline:none;min-width:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--gold);border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(232,184,75,.4);}
+.num-input{width:90px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:5px 8px;color:var(--gold);font-family:'DM Mono',monospace;font-size:.72rem;text-align:right;outline:none;transition:border-color .2s;}
+.num-input:focus{border-color:var(--gold);}
+.num-input.wide{width:110px;}
+.rticks{display:flex;justify-content:space-between;font-size:.53rem;color:var(--muted2);margin-top:3px;padding-right:98px;}
+.rticks.narrow{padding-right:0;}
+.irow{display:flex;gap:10px;}
+.irow .ig{flex:1;}
+.irow .rticks{padding-right:0;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+
+/* TOOLTIP */
+.tt{position:relative;cursor:help;}
+.tt .tt-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(77,159,255,.15);color:var(--blue);font-size:.5rem;font-weight:700;flex-shrink:0;}
+.tt .tt-box{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a2640;border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-size:.6rem;color:#c0d0e8;line-height:1.6;width:220px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;}
+.tt:hover .tt-box,.tt:focus .tt-box{display:block;}
+
+/* BUTTON */
+.cbtn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),#c49020);border:none;border-radius:10px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.85rem;color:#080c14;transition:all .2s;margin-top:4px;}
+.cbtn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(232,184,75,.3);}
+.cbtn:active{transform:scale(.98);}
+.cbtn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-weight:600;font-size:.72rem;}
+.cbtn-secondary:hover{border-color:var(--gold);color:var(--gold);}
+
+/* SECTION TOGGLE */
+.stoggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:8px;padding:4px 0;}
+.stoggle .st-title{font-size:.72rem;font-weight:700;color:var(--text);}
+.stoggle .st-icon{font-size:.9rem;color:var(--gold);transition:transform .2s;}
+.stoggle.open .st-icon{transform:rotate(180deg);}
+.scollapse{display:none;}
+.scollapse.open{display:block;}
+.st-warn{display:inline-flex;align-items:center;gap:3px;font-size:.55rem;color:var(--muted2);font-family:'DM Mono',monospace;margin-left:8px;padding:1px 8px;background:rgba(90,112,144,.1);border-radius:4px;}
+.st-warn.filled{color:var(--green);background:rgba(61,214,140,.1);}
+
+/* TABS */
+.tnav{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px;margin-bottom:12px;border:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tbtn{flex:1;padding:7px 4px;text-align:center;font-size:.6rem;cursor:pointer;border-radius:7px;color:var(--muted);transition:all .2s;font-weight:600;background:none;border:none;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.3;white-space:nowrap;min-width:56px;}
+.tbtn.active{background:var(--gold);color:#080c14;}
+.tbtn.disabled{opacity:.35;pointer-events:none;}
+.tpane{display:none;}
+.tpane.active{display:block;}
+
+/* RESULT HERO */
+.rhero{text-align:center;padding:18px 10px 14px;}
+.rhero .rl{font-size:.6rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;letter-spacing:.05em;}
+.rhero .rv{font-family:'Instrument Serif',serif;font-size:2.8rem;line-height:1;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px;}
+.rhero .rs{font-size:.63rem;color:var(--muted);}
+
+/* PROGRESS */
+.ptrack{background:var(--border);border-radius:999px;height:8px;overflow:hidden;flex:1;max-width:320px;}
+.pfill{height:8px;border-radius:999px;transition:width .8s cubic-bezier(.34,1.56,.64,1);}
+.pwrap{display:flex;justify-content:center;margin:10px 0 4px;}
+
+/* STAT GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.sitem{background:var(--surface2);border-radius:10px;padding:10px 12px;border:1px solid var(--border);}
+.sitem .sl{font-size:.57rem;color:var(--muted);margin-bottom:3px;font-family:'DM Mono',monospace;}
+.sitem .sv{font-size:.92rem;font-weight:700;font-family:'DM Mono',monospace;}
+
+/* SCENARIO CARDS */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0;}
+.sc-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;transition:border-color .2s;}
+.sc-card.active{border-color:var(--gold);}
+.sc-card .sc-label{font-size:.55rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:4px;}
+.sc-card .sc-ret{font-size:.68rem;font-weight:700;margin-bottom:2px;}
+.sc-card .sc-val{font-size:.82rem;font-weight:800;font-family:'DM Mono',monospace;}
+.sc-card .sc-sub{font-size:.52rem;color:var(--muted);margin-top:2px;}
+
+/* ALLOC */
+.awrap{display:flex;flex-direction:column;gap:9px;}
+.aitem{display:flex;align-items:center;gap:10px;}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ainfo{flex:1;}
+.aname{font-size:.68rem;font-weight:600;}
+.adesc{font-size:.57rem;color:var(--muted);}
+.abar{width:100%;background:var(--border);border-radius:2px;height:3px;margin-top:3px;overflow:hidden;}
+.abf{height:3px;border-radius:2px;transition:width .6s ease;}
+.apct{font-size:.98rem;font-weight:800;font-family:'DM Mono',monospace;}
+.ayield{font-size:.57rem;color:var(--muted);}
+
+/* TABLE */
+.ttable{width:100%;border-collapse:collapse;}
+.ttable th{font-size:.57rem;color:var(--muted);text-align:left;padding:5px 8px;font-family:'DM Mono',monospace;border-bottom:1px solid var(--border);letter-spacing:.06em;}
+.ttable td{padding:6px 8px;font-size:.64rem;border-bottom:1px solid rgba(30,45,71,.5);}
+.ttable tr:last-child td{border-bottom:none;}
+.ttable tr.hrow td{background:rgba(232,184,75,.06);}
+.ttable tr.hrow td:first-child{border-left:2px solid var(--gold);}
+
+/* GROWTH BARS */
+.gbrow{margin-bottom:7px;}
+.gbh{display:flex;justify-content:space-between;font-size:.62rem;margin-bottom:2px;}
+.gbage{color:var(--muted);}
+.gbtrack{background:var(--border);height:9px;border-radius:2px;overflow:hidden;}
+
+/* INFO BOXES */
+.ibox{background:rgba(77,159,255,.06);border:1px solid rgba(77,159,255,.2);border-radius:10px;padding:10px 12px;font-size:.64rem;line-height:1.7;color:#a8c4e8;margin-top:8px;}
+.ibox strong{color:var(--blue);}
+.wbox{background:rgba(255,94,94,.06);border:1px solid rgba(255,94,94,.2);border-radius:10px;padding:10px 12px;font-size:.64rem;line-height:1.7;color:#ffb8b8;margin-top:8px;}
+.wbox strong{color:var(--red);}
+.sbox{background:rgba(61,214,140,.06);border:1px solid rgba(61,214,140,.2);border-radius:10px;padding:10px 12px;font-size:.64rem;line-height:1.7;color:#a8f0cc;margin-top:8px;}
+.sbox strong{color:var(--green);}
+.gbox{background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:10px 12px;font-size:.64rem;line-height:1.7;color:#fef3c7;margin-top:8px;}
+.gbox strong{color:var(--gold);}
+
+/* TAX ROW */
+.taxrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.66rem;}
+.taxrow:last-child{border-bottom:none;}
+.taxrow .trl{color:var(--muted);flex:1;}
+.taxrow .trv{font-family:'DM Mono',monospace;font-weight:700;white-space:nowrap;}
+
+/* AGE GUIDE PHASES */
+.phase-card{border-radius:12px;padding:13px 14px;border:1px solid;margin-bottom:10px;}
+.phase-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.phase-age{font-size:.62rem;font-weight:700;letter-spacing:.06em;font-family:'DM Mono',monospace;}
+.phase-title{font-size:.8rem;font-weight:800;line-height:1.3;margin-top:2px;}
+.phase-alloc{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.pa-row{display:flex;align-items:center;gap:8px;}
+.pa-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pa-name{font-size:.63rem;flex:1;}
+.pa-pct{font-size:.78rem;font-weight:800;font-family:'DM Mono',monospace;min-width:35px;text-align:right;}
+.pa-bar{flex:2;background:var(--border);height:4px;border-radius:2px;overflow:hidden;}
+.pa-bf{height:4px;border-radius:2px;}
+.phase-actions{font-size:.62rem;color:var(--muted);line-height:1.7;}
+.phase-actions li{list-style:none;padding-left:12px;position:relative;}
+.phase-actions li::before{content:'→';position:absolute;left:0;color:var(--gold);}
+
+/* BADGE */
+.ddbadge{display:inline-flex;align-items:center;gap:4px;background:rgba(61,214,140,.1);border:1px solid rgba(61,214,140,.25);border-radius:6px;padding:3px 8px;font-size:.59rem;color:var(--green);font-family:'DM Mono',monospace;}
+
+/* DISCLAIMER */
+.disclaimer{background:rgba(255,94,94,.08);border:1px solid rgba(255,94,94,.25);border-radius:10px;padding:10px 14px;font-size:.62rem;line-height:1.7;color:#ffb8b8;text-align:center;margin-top:14px;}
+.disclaimer strong{color:var(--red);}
+
+/* EXPORT BAR */
+.export-bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.export-bar button{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:.6rem;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.export-bar button:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ANIMATE */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp .35s ease forwards;}
+
+/* responsive */
+@media(max-width:400px){
+  .irow{flex-direction:column;gap:0;}
+  .num-input{width:80px;font-size:.65rem;}
+  .sc-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="badge">⚕ Medical Financial Planner v8</div>
+  <h1>วางแผน<em>เกษียณ</em><br>สำหรับแพทย์</h1>
+  <p>Hybrid Input · Scenario Analysis · ปรับ Return/Tax ได้ · บำนาญ กบข.</p>
+</div>
+
+<!-- ═══ FINANCIAL HEALTH CHECK ═══ -->
+<div class="card" id="health_card">
+  <div class="card-title">🏥 เช็คสุขภาพการเงินก่อนลงทุน</div>
+  <div class="ibox" style="margin-bottom:12px"><strong>ทำไมต้องเช็คก่อน?</strong> ถ้ายังมีหนี้ดอกเบี้ยสูง ไม่มีเงินสำรอง หรือไม่มีประกัน — การลงทุนอาจทำให้สถานการณ์แย่ลง ต้อง "ปิดรอยรั่ว" ก่อนแล้วค่อยลงทุน</div>
+
+  <div class="ig">
+    <div class="ilabel">
+      <span class="linfo">เงินสำรองฉุกเฉิน (Emergency Fund)
+        <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+          <span class="tt-box">เงินสดหรือฝากออมทรัพย์ที่ถอนได้ทันที สำหรับกรณีฉุกเฉิน เช่น ตกงาน เจ็บป่วย รถเสีย ควรมีอย่างน้อย 6 เดือนของค่าใช้จ่าย</span>
+        </span>
+      </span>
+      <span class="lv" id="v_ef">฿0</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="r_ef" min="0" max="2000000" step="10000" value="0" oninput="syncFrom('r_ef');updateHealthScore()">
+      <input type="number" class="num-input wide" id="n_ef" min="0" max="10000000" step="10000" value="0" oninput="syncFromNum('r_ef');updateHealthScore()">
+    </div>
+  </div>
+
+  <div class="ig">
+    <div class="ilabel">
+      <span class="linfo">ค่าใช้จ่ายต่อเดือน (รวมทั้งหมด)
+        <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+          <span class="tt-box">ค่าใช้จ่ายจำเป็นทั้งหมดต่อเดือน: ค่าบ้าน ค่ากิน ค่าผ่อน ค่าเลี้ยงดูครอบครัว ฯลฯ ใช้ตัวเลขจริงให้ได้มากที่สุด</span>
+        </span>
+      </span>
+      <span class="lv" id="v_expense">฿30,000</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="r_expense" min="10000" max="300000" step="5000" value="30000" oninput="syncFrom('r_expense');updateHealthScore()">
+      <input type="number" class="num-input wide" id="n_expense" min="5000" max="500000" step="1000" value="30000" oninput="syncFromNum('r_expense');updateHealthScore()">
+    </div>
+  </div>
+
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">หนี้ดอกเบี้ยสูง (OD/บัตรเครดิต)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">หนี้ที่ดอกเบี้ย ≥10%/ปี เช่น OD ธนาคาร บัตรเครดิต สินเชื่อส่วนบุคคล ต้องปิดก่อนลงทุนเสมอ เพราะจ่ายดอกเบี้ยแพงกว่าผลตอบแทนที่ได้</span>
+          </span>
+        </span>
+        <span class="lv" id="v_hiDebt">฿0</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_hiDebt" min="0" max="3000000" step="10000" value="0" oninput="syncFrom('r_hiDebt');updateHealthScore()">
+        <input type="number" class="num-input wide" id="n_hiDebt" min="0" max="10000000" step="10000" value="0" oninput="syncFromNum('r_hiDebt');updateHealthScore()">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">ผ่อนบ้าน+รถ /เดือน</span>
+        <span class="lv" id="v_loDebt">฿0</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_loDebt" min="0" max="100000" step="5000" value="0" oninput="syncFrom('r_loDebt');updateHealthScore()">
+        <input type="number" class="num-input" id="n_loDebt" min="0" max="200000" step="1000" value="0" oninput="syncFromNum('r_loDebt');updateHealthScore()">
+      </div>
+    </div>
+  </div>
+
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">ประกันสุขภาพ</span></div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button onclick="setHealthVal('r_hasIns',0)" id="ins_0" class="pill-btn" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--gold);background:rgba(232,184,75,.2);color:var(--gold);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">ยังไม่มี</button>
+        <button onclick="setHealthVal('r_hasIns',1)" id="ins_1" class="pill-btn" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">มีแล้ว</button>
+      </div>
+      <input type="hidden" id="r_hasIns" value="0">
+    </div>
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">ประกันชีวิต / ประกันรายได้</span></div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button onclick="setHealthVal('r_hasLife',0)" id="life_0" class="pill-btn" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--gold);background:rgba(232,184,75,.2);color:var(--gold);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">ยังไม่มี</button>
+        <button onclick="setHealthVal('r_hasLife',1)" id="life_1" class="pill-btn" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">มีแล้ว</button>
+      </div>
+      <input type="hidden" id="r_hasLife" value="0">
+    </div>
+  </div>
+
+  <!-- Health Score Result -->
+  <div id="health_result" style="margin-top:8px"></div>
+</div>
+
+<!-- ═══ CASH FLOW PLANNER ═══ -->
+<div class="card" id="cashflow_card">
+  <div class="card-title">💰 รายได้ vs รายจ่าย → เงินเหลือลงทุนจริง</div>
+
+  <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px">รายได้ต่อเดือน (เฉลี่ย)</div>
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">เงินเดือน</span><span class="lv" id="v_cf_sal">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_sal" min="0" max="200000" step="5000" value="0" oninput="syncFrom('r_cf_sal');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_sal" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_cf_sal');updateCashflow()">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">เวร (เฉลี่ย/เดือน)</span><span class="lv" id="v_cf_ot">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_ot" min="0" max="200000" step="5000" value="0" oninput="syncFrom('r_cf_ot');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_ot" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_cf_ot');updateCashflow()">
+      </div>
+    </div>
+  </div>
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">คลินิก (เฉลี่ย/เดือน)</span><span class="lv" id="v_cf_clinic">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_clinic" min="0" max="300000" step="5000" value="0" oninput="syncFrom('r_cf_clinic');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_clinic" min="0" max="1000000" step="1000" value="0" oninput="syncFromNum('r_cf_clinic');updateCashflow()">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">อื่นๆ /เดือน</span><span class="lv" id="v_cf_other">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_other" min="0" max="200000" step="5000" value="0" oninput="syncFrom('r_cf_other');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_other" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_cf_other');updateCashflow()">
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin:10px 0 8px">รายจ่ายจำเป็นต่อเดือน</div>
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">ค่าใช้จ่ายประจำ</span><span class="lv" id="v_cf_fix">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_fix" min="0" max="200000" step="5000" value="0" oninput="syncFrom('r_cf_fix');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_fix" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_cf_fix');updateCashflow()">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">ผ่อนหนี้ /เดือน</span><span class="lv" id="v_cf_debt">฿0</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_cf_debt" min="0" max="100000" step="5000" value="0" oninput="syncFrom('r_cf_debt');updateCashflow()">
+        <input type="number" class="num-input" id="n_cf_debt" min="0" max="200000" step="1000" value="0" oninput="syncFromNum('r_cf_debt');updateCashflow()">
+      </div>
+    </div>
+  </div>
+  <div class="ig">
+    <div class="ilabel"><span class="linfo">ส่งเสียครอบครัว /เดือน</span><span class="lv" id="v_cf_family">฿0</span></div>
+    <div class="slider-row">
+      <input type="range" id="r_cf_family" min="0" max="100000" step="5000" value="0" oninput="syncFrom('r_cf_family');updateCashflow()">
+      <input type="number" class="num-input" id="n_cf_family" min="0" max="200000" step="1000" value="0" oninput="syncFromNum('r_cf_family');updateCashflow()">
+    </div>
+  </div>
+
+  <!-- Cashflow Result -->
+  <div id="cashflow_result" style="margin-top:8px"></div>
+</div>
+
+<!-- ═══ INPUT CARD ═══ -->
+<div class="card">
+  <div class="card-title">ข้อมูลของคุณ</div>
+
+  <!-- Age row -->
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">อายุปัจจุบัน</span>
+        <span class="lv" id="v_sa">25 ปี</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_sa" min="22" max="55" value="25" oninput="syncFrom('r_sa')">
+        <input type="number" class="num-input" id="n_sa" min="22" max="55" value="25" oninput="syncFromNum('r_sa')">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">อายุเกษียณ</span>
+        <span class="lv" id="v_ra">60 ปี</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_ra" min="45" max="70" value="60" oninput="syncFrom('r_ra')">
+        <input type="number" class="num-input" id="n_ra" min="45" max="70" value="60" oninput="syncFromNum('r_ra')">
+      </div>
+    </div>
+  </div>
+
+  <!-- Today value -->
+  <div class="ig">
+    <div class="ilabel">
+      <span class="linfo">
+        เงินรายเดือนที่อยากได้ (ค่าเงินวันนี้)
+        <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+          <span class="tt-box">จำนวนเงินต่อเดือนที่คุณต้องการ ณ วันนี้ ระบบจะคำนวณรวมเงินเฟ้อให้อัตโนมัติ เช่น 100,000 วันนี้ อาจเท่ากับ 280,000 ในอีก 35 ปี</span>
+        </span>
+      </span>
+      <span class="lv" id="v_today">฿100,000</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="r_today" min="20000" max="300000" step="5000" value="100000" oninput="syncFrom('r_today')">
+      <input type="number" class="num-input wide" id="n_today" min="20000" max="300000" step="5000" value="100000" oninput="syncFromNum('r_today')">
+    </div>
+    <div class="rticks"><span>฿20k</span><span>฿100k</span><span>฿200k</span><span>฿300k</span></div>
+  </div>
+
+  <!-- Inflation -->
+  <div class="ig">
+    <div class="ilabel">
+      <span class="linfo">
+        อัตราเงินเฟ้อคาดการณ์
+        <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+          <span class="tt-box">เงินเฟ้อทำให้ของแพงขึ้นทุกปี ค่าเฉลี่ยไทยอยู่ที่ 2–3%/ปี ถ้าคิดแบบ conservative ใช้ 3–4%</span>
+        </span>
+      </span>
+      <span class="lv" id="v_inf">3%/ปี</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="r_inf" min="1" max="6" step="0.5" value="3" oninput="syncFrom('r_inf')">
+      <input type="number" class="num-input" id="n_inf" min="1" max="6" step="0.5" value="3" oninput="syncFromNum('r_inf')">
+    </div>
+  </div>
+
+  <!-- Auto-calc target -->
+  <div style="background:var(--surface2);border:1px solid var(--gold);border-radius:12px;padding:13px 14px;margin-bottom:13px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2),transparent)"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-size:.58rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px">คำนวณอัตโนมัติ</div>
+        <div style="font-size:.7rem;font-weight:700;color:var(--text)">เงินรายเดือนที่ต้องได้ ณ วันเกษียณ</div>
+      </div>
+    </div>
+    <div style="font-family:'Instrument Serif',serif;font-size:2.2rem;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1" id="v_tgt_auto">฿281,386</div>
+    <div style="font-size:.62rem;color:var(--muted);margin-top:4px" id="v_tgt_formula">—</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="v_tgt_pills"></div>
+  </div>
+
+  <!-- DCA Start -->
+  <div class="ig">
+    <div class="ilabel">
+      <span class="linfo">
+        DCA เริ่มต้น (บาท/เดือน)
+        <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+          <span class="tt-box">DCA = Dollar Cost Averaging คือการลงทุนจำนวนเท่าๆ กันทุกเดือน เป็นวิธีลดความเสี่ยงจากจังหวะตลาด</span>
+        </span>
+      </span>
+      <span class="lv" id="v_ds">฿10,000</span>
+    </div>
+    <div class="slider-row">
+      <input type="range" id="r_ds" min="1000" max="100000" step="1000" value="10000" oninput="syncFrom('r_ds')">
+      <input type="number" class="num-input wide" id="n_ds" min="1000" max="200000" step="1000" value="10000" oninput="syncFromNum('r_ds')">
+    </div>
+    <div class="rticks"><span>฿1k</span><span>฿25k</span><span>฿50k</span><span>฿100k</span></div>
+  </div>
+
+  <!-- Step-up -->
+  <div class="irow">
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">เพิ่ม DCA ทุก</span>
+        <span class="lv" id="v_sf">3 ปี</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_sf" min="1" max="5" value="3" oninput="syncFrom('r_sf')">
+        <input type="number" class="num-input" id="n_sf" min="1" max="10" value="3" style="width:55px" oninput="syncFromNum('r_sf')">
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">เพิ่มครั้งละ</span>
+        <span class="lv" id="v_sa2">฿5,000</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_sa2" min="0" max="50000" step="500" value="5000" oninput="syncFrom('r_sa2')">
+        <input type="number" class="num-input" id="n_sa2" min="0" max="100000" step="500" value="5000" oninput="syncFromNum('r_sa2')">
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ★ RETURN & TAX ASSUMPTIONS — NEW -->
+  <div class="stoggle" id="assume_toggle" onclick="toggleSection('assume')">
+    <div style="display:flex;align-items:center">
+      <div class="st-title">⚙️ สมมติฐาน (ผลตอบแทน · ภาษี)</div>
+      <span class="st-warn filled" id="assume_status">สำคัญ</span>
+    </div>
+    <span class="st-icon">▼</span>
+  </div>
+  <div class="scollapse" id="assume_collapse">
+    <div class="gbox" style="margin-bottom:10px"><strong>⚙️ ตัวเลขเหล่านี้มีผลมากต่อผลลัพธ์</strong> — ปรับให้ตรงกับความเป็นจริงของคุณ</div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">
+          ผลตอบแทนคาดหวัง (%/ปี)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">ผลตอบแทนเฉลี่ยระยะยาวของพอร์ตลงทุน เช่น หุ้นโลก ~8–10%, พอร์ตผสม ~6–8%, ถ้าไม่แน่ใจใช้ 7% (conservative)</span>
+          </span>
+        </span>
+        <span class="lv" id="v_ret">7%/ปี</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_ret" min="3" max="12" step="0.5" value="7" oninput="syncFrom('r_ret')">
+        <input type="number" class="num-input" id="n_ret" min="1" max="15" step="0.5" value="7" oninput="syncFromNum('r_ret')">
+      </div>
+      <div class="rticks"><span>3%</span><span>5%</span><span>7%</span><span>10%</span><span>12%</span></div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">
+          Yield ถอนเงิน (%/ปี ของพอร์ต)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">อัตราที่คุณถอนจากพอร์ตต่อปีเมื่อเกษียณ เช่น พอร์ต 10M yield 5% = ได้ 500k/ปี ปกติ 4–6% ถือว่ายั่งยืน</span>
+          </span>
+        </span>
+        <span class="lv" id="v_yld">5%</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_yld" min="2" max="8" step="0.5" value="5" oninput="syncFrom('r_yld')">
+        <input type="number" class="num-input" id="n_yld" min="1" max="10" step="0.5" value="5" oninput="syncFromNum('r_yld')">
+      </div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">
+          ภาษีหัก ณ ที่จ่าย (%)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">ภาษีจากเงินปันผลต่างประเทศ/กำไรขาย ขึ้นกับประเภทกองทุนและช่องทาง เช่น กองทุนไทยที่ลงต่างประเทศ ~15%, ETF ต่างประเทศโดยตรง ~15–30%, RMF ไม่เสียภาษี capital gains</span>
+          </span>
+        </span>
+        <span class="lv" id="v_tax">15%</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_tax" min="0" max="30" step="5" value="15" oninput="syncFrom('r_tax')">
+        <input type="number" class="num-input" id="n_tax" min="0" max="35" step="1" value="15" oninput="syncFromNum('r_tax')">
+      </div>
+      <div class="rticks"><span>0%</span><span>10%</span><span>15%</span><span>20%</span><span>30%</span></div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">
+          มูลค่าพอร์ตเริ่มต้น (ถ้ามี)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">ถ้ามีเงินลงทุนอยู่แล้ว (RMF, SSF, ETF ฯลฯ) ใส่มูลค่ารวมตรงนี้ ระบบจะคำนวณเป็นฐานเริ่มต้น</span>
+          </span>
+        </span>
+        <span class="lv" id="v_init">฿0</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_init" min="0" max="10000000" step="100000" value="0" oninput="syncFrom('r_init')">
+        <input type="number" class="num-input wide" id="n_init" min="0" max="50000000" step="50000" value="0" oninput="syncFromNum('r_init')">
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TAX SECTION -->
+  <div class="stoggle" id="tax_toggle" onclick="toggleSection('tax')">
+    <div style="display:flex;align-items:center">
+      <div class="st-title">💰 วางแผนลดหย่อนภาษี</div>
+      <span class="st-warn" id="tax_status">ยังไม่ได้กรอก</span>
+    </div>
+    <span class="st-icon">▼</span>
+  </div>
+  <div class="scollapse" id="tax_collapse">
+    <div class="ibox" style="margin-bottom:10px"><strong>💡 กรอกให้ครบ</strong> ระบบจะคำนวณว่าควรลงทุนลดหย่อนเท่าไหร่ถึง "คุ้มที่สุด" โดยไม่จำเป็นต้องลงเต็มสิทธิ์</div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">
+          รายได้รวมต่อปี (ทุกทาง)
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">รวมทุกแหล่งรายได้: เงินเดือน + เวร + คลินิก + อื่นๆ ก่อนหักค่าใช้จ่าย (กรณีรายได้ 40(2) ใช้ยอดก่อนหัก 50%)</span>
+          </span>
+        </span>
+        <span class="lv" id="v_income">฿600,000</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_income" min="200000" max="5000000" step="50000" value="600000" oninput="syncFrom('r_income');markTaxFilled()">
+        <input type="number" class="num-input wide" id="n_income" min="0" max="20000000" step="10000" value="600000" oninput="syncFromNum('r_income');markTaxFilled()">
+      </div>
+    </div>
+
+    <div class="irow">
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            ประกันชีวิต/สุขภาพ ที่ใช้ลดหย่อน
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">เบี้ยประกันชีวิต (max 100k) + สุขภาพ (max 25k) + บำนาญ (max 200k) รวมกันไม่เกิน 300k ใส่ยอดรวมที่จ่ายจริง</span>
+            </span>
+          </span>
+          <span class="lv" id="v_ins">฿0</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_ins" min="0" max="300000" step="5000" value="0" oninput="syncFrom('r_ins');markTaxFilled()">
+          <input type="number" class="num-input" id="n_ins" min="0" max="300000" step="1000" value="0" oninput="syncFromNum('r_ins');markTaxFilled()">
+        </div>
+      </div>
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            ประกันสังคม/ปี
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">เงินสมทบประกันสังคมที่จ่ายจริงต่อปี สูงสุด 9,000 บาท (มาตรา 33) หรือ 5,880 (มาตรา 39)</span>
+            </span>
+          </span>
+          <span class="lv" id="v_ss">฿9,000</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_ss" min="0" max="9000" step="1000" value="9000" oninput="syncFrom('r_ss');markTaxFilled()">
+          <input type="number" class="num-input" id="n_ss" min="0" max="9000" step="100" value="9000" style="width:70px" oninput="syncFromNum('r_ss');markTaxFilled()">
+        </div>
+      </div>
+    </div>
+
+    <div class="irow">
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            PVD/กบข. ที่ส่งแล้ว/ปี
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">เงินสะสม PVD หรือ กบข. ที่หักจากเงินเดือนต่อปี (ไม่รวมส่วนนายจ้าง) นับรวมในเพดาน 500k ร่วมกับ RMF+SSF</span>
+            </span>
+          </span>
+          <span class="lv" id="v_pvd">฿0</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_pvd" min="0" max="300000" step="5000" value="0" oninput="syncFrom('r_pvd');markTaxFilled()">
+          <input type="number" class="num-input" id="n_pvd" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_pvd');markTaxFilled()">
+        </div>
+      </div>
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            RMF/SSF ที่ซื้อแล้วปีนี้
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">ยอด RMF+SSF ที่ซื้อไปแล้วในปีนี้ ระบบจะคำนวณว่า "ควรซื้อเพิ่มอีกเท่าไหร่" ถ้ายังไม่ซื้อเลยใส่ 0</span>
+            </span>
+          </span>
+          <span class="lv" id="v_existrmf">฿0</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_existrmf" min="0" max="500000" step="10000" value="0" oninput="syncFrom('r_existrmf');markTaxFilled()">
+          <input type="number" class="num-input" id="n_existrmf" min="0" max="500000" step="5000" value="0" oninput="syncFromNum('r_existrmf');markTaxFilled()">
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" style="margin:8px 0"></div>
+    <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;letter-spacing:.06em">ค่าลดหย่อนส่วนตัว (ถ้ามี)</div>
+
+    <div class="irow">
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            คู่สมรส (ไม่มีรายได้)
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">ถ้าคู่สมรสไม่มีรายได้ ลดหย่อนได้ 60,000 บาท ถ้ามีรายได้ก็ใส่ 0</span>
+            </span>
+          </span>
+          <span class="lv" id="v_spouse">฿0</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button onclick="setVal('r_spouse',0);markTaxFilled()" class="pill-btn" id="sp_0" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">ไม่มี / มีรายได้</button>
+          <button onclick="setVal('r_spouse',60000);markTaxFilled()" class="pill-btn" id="sp_60000" style="flex:1;padding:5px;font-size:.6rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">มี ไม่มีรายได้ (฿60k)</button>
+        </div>
+        <input type="hidden" id="r_spouse" value="0">
+      </div>
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            จำนวนบุตร
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">บุตรชอบด้วยกฎหมาย อายุไม่เกิน 20 ปี (หรือไม่เกิน 25 ปีถ้ากำลังศึกษา) ลดหย่อนคนละ 30,000 บาท (คนที่ 2+ เกิดปี 2561 ขึ้นไป ได้ 60,000)</span>
+            </span>
+          </span>
+          <span class="lv" id="v_child">0 คน</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button onclick="setVal('r_child',0);markTaxFilled()" class="pill-btn" id="ch_0" style="flex:1;padding:5px;font-size:.62rem;border-radius:6px;cursor:pointer;border:1px solid var(--gold);background:rgba(232,184,75,.2);color:var(--gold);font-family:'DM Mono',monospace;transition:all .2s">0</button>
+          <button onclick="setVal('r_child',1);markTaxFilled()" class="pill-btn" id="ch_1" style="flex:1;padding:5px;font-size:.62rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'DM Mono',monospace;transition:all .2s">1</button>
+          <button onclick="setVal('r_child',2);markTaxFilled()" class="pill-btn" id="ch_2" style="flex:1;padding:5px;font-size:.62rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'DM Mono',monospace;transition:all .2s">2</button>
+          <button onclick="setVal('r_child',3);markTaxFilled()" class="pill-btn" id="ch_3" style="flex:1;padding:5px;font-size:.62rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'DM Mono',monospace;transition:all .2s">3</button>
+        </div>
+        <input type="hidden" id="r_child" value="0">
+      </div>
+    </div>
+
+    <div class="irow">
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            ดอกเบี้ยบ้าน/ปี
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">ดอกเบี้ยเงินกู้ซื้อบ้านที่จ่ายจริงต่อปี ลดหย่อนได้สูงสุด 100,000 บาท</span>
+            </span>
+          </span>
+          <span class="lv" id="v_mortgage">฿0</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_mortgage" min="0" max="100000" step="5000" value="0" oninput="syncFrom('r_mortgage');markTaxFilled()">
+          <input type="number" class="num-input" id="n_mortgage" min="0" max="100000" step="1000" value="0" oninput="syncFromNum('r_mortgage');markTaxFilled()">
+        </div>
+      </div>
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            เงินบริจาค/ปี
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">เงินบริจาคทั่วไป ลดหย่อนได้ตามจ่ายจริง ไม่เกิน 10% ของเงินได้หลังหักค่าลดหย่อน · บริจาคการศึกษา/กีฬา ได้ 2 เท่า</span>
+            </span>
+          </span>
+          <span class="lv" id="v_donate">฿0</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_donate" min="0" max="200000" step="5000" value="0" oninput="syncFrom('r_donate');markTaxFilled()">
+          <input type="number" class="num-input" id="n_donate" min="0" max="500000" step="1000" value="0" oninput="syncFromNum('r_donate');markTaxFilled()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Live preview -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:4px" id="tax_preview"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PENSION -->
+  <div class="stoggle" id="pension_toggle" onclick="toggleSection('pension')">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="st-title">🏛️ บำนาญราชการ / กบข.</div>
+      <span id="pension_badge" style="display:none;background:rgba(61,214,140,.15);border:1px solid rgba(61,214,140,.3);border-radius:4px;padding:1px 7px;font-size:.57rem;color:#3dd68c;font-family:'DM Mono',monospace">เปิดใช้งาน</span>
+    </div>
+    <span class="st-icon">▼</span>
+  </div>
+  <div class="scollapse" id="pension_collapse">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--border)">
+      <div style="font-size:.66rem;color:var(--text)">รับราชการ / เป็นพนักงานรัฐ</div>
+      <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer">
+        <input type="checkbox" id="pension_on" onchange="togglePension()" style="opacity:0;width:0;height:0">
+        <span id="pension_slider_track" style="position:absolute;inset:0;background:var(--border2);border-radius:999px;transition:.3s">
+          <span id="pension_slider_thumb" style="position:absolute;left:2px;top:2px;width:18px;height:18px;background:#5a7090;border-radius:50%;transition:.3s"></span>
+        </span>
+      </label>
+    </div>
+
+    <div id="pension_fields" style="display:none">
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+        <div style="font-size:.62rem;color:var(--muted);width:100%;margin-bottom:2px">ประเภทสิทธิ์</div>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;flex:1">
+          <input type="radio" name="pension_type" value="pension" checked onchange="upd()" style="accent-color:var(--gold)">
+          บำนาญ (20+ ปี)
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;flex:1">
+          <input type="radio" name="pension_type" value="gratuity" onchange="upd()" style="accent-color:var(--gold)">
+          บำเหน็จ (<20 ปี)
+        </label>
+      </div>
+
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">เงินเดือนสุดท้าย (คาดการณ์)</span>
+          <span class="lv" id="v_last_sal">฿50,000</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_last_sal" min="15000" max="300000" step="5000" value="50000" oninput="syncFrom('r_last_sal')">
+          <input type="number" class="num-input wide" id="n_last_sal" min="15000" max="500000" step="1000" value="50000" oninput="syncFromNum('r_last_sal')">
+        </div>
+      </div>
+
+      <div class="ig">
+        <div class="ilabel">
+          <span class="linfo">
+            อายุราชการรวม (ปี)
+            <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+              <span class="tt-box">จำนวนปีที่รับราชการทั้งหมด ต้อง 20+ ปี ถึงจะมีสิทธิ์รับบำนาญ สูตร = เงินเดือนสุดท้าย × (อายุราชการ/50) สูงสุด 70%</span>
+            </span>
+          </span>
+          <span class="lv" id="v_gov_yrs">25 ปี</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="r_gov_yrs" min="1" max="40" value="25" oninput="syncFrom('r_gov_yrs')">
+          <input type="number" class="num-input" id="n_gov_yrs" min="1" max="40" value="25" oninput="syncFromNum('r_gov_yrs')">
+        </div>
+      </div>
+
+      <!-- กบข. toggle -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;margin-bottom:8px;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:.66rem;color:var(--text)">สมาชิก กบข.</div>
+          <div style="font-size:.55rem;color:var(--muted)">ออมเพิ่มได้ 3–15% | รัฐส่ง 3%</div>
+        </div>
+        <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;flex-shrink:0;margin-left:8px">
+          <input type="checkbox" id="gpf_on" onchange="toggleGPF()" style="opacity:0;width:0;height:0">
+          <span id="gpf_slider_track" style="position:absolute;inset:0;background:var(--border2);border-radius:999px;transition:.3s">
+            <span id="gpf_slider_thumb" style="position:absolute;left:2px;top:2px;width:18px;height:18px;background:#5a7090;border-radius:50%;transition:.3s"></span>
+          </span>
+        </label>
+      </div>
+
+      <div id="gpf_rate_section" style="display:none">
+        <div class="irow">
+          <div class="ig">
+            <div class="ilabel">
+              <span class="linfo">อัตราส่ง กบข. (%)</span>
+              <span class="lv" id="v_gpf_rate">3%</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="r_gpf_rate" min="3" max="15" step="1" value="3" oninput="syncFrom('r_gpf_rate')">
+              <input type="number" class="num-input" id="n_gpf_rate" min="3" max="15" step="1" value="3" style="width:55px" oninput="syncFromNum('r_gpf_rate')">
+            </div>
+          </div>
+          <div class="ig">
+            <div class="ilabel">
+              <span class="linfo">
+                ปีที่เป็นสมาชิก กบข.
+                <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+                  <span class="tt-box">อาจไม่เท่าอายุราชการ ถ้าเข้า กบข. ทีหลัง บำนาญจะลดลง 2% ต่อ "ปีที่เป็นสมาชิก" ไม่ใช่ต่อปีราชการ</span>
+                </span>
+              </span>
+              <span class="lv" id="v_gpf_yrs">25 ปี</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="r_gpf_yrs" min="1" max="40" value="25" oninput="syncFrom('r_gpf_yrs')">
+              <input type="number" class="num-input" id="n_gpf_yrs" min="1" max="40" value="25" style="width:55px" oninput="syncFromNum('r_gpf_yrs')">
+            </div>
+          </div>
+        </div>
+        <div id="gpf_rate_info"></div>
+      </div>
+
+      <!-- Preview -->
+      <div style="background:var(--surface2);border:1px solid rgba(61,214,140,.3);border-radius:10px;padding:12px;margin-top:4px" id="pension_preview"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="cbtn" onclick="calculate()">คำนวณแผนการเงิน →</button>
+
+  <!-- Save/Load bar -->
+  <div class="export-bar" style="margin-top:10px">
+    <button onclick="saveInputs()">💾 บันทึกค่า Input</button>
+    <button onclick="exportAll()">📤 Export ข้อมูลทั้งหมด</button>
+    <button onclick="document.getElementById('importFile').click()">📥 Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div id="results" style="display:none">
+
+  <!-- Hero -->
+  <div class="card fade-in">
+    <div class="rhero">
+      <div class="rl">DCA เริ่มต้นที่คุณตั้งไว้</div>
+      <div class="rv" id="h_dca">—</div>
+      <div class="rs" id="h_sub">—</div>
+    </div>
+    <div class="pwrap"><div class="ptrack"><div class="pfill" id="h_pfill" style="width:0%"></div></div></div>
+    <div style="text-align:center;font-size:.59rem;color:var(--muted);margin-top:4px" id="h_plabel">—</div>
+    <div class="sgrid" id="h_stats"></div>
+    <div id="h_msg"></div>
+
+    <!-- Scenario Analysis -->
+    <div style="margin-top:12px">
+      <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;letter-spacing:.06em">SCENARIO ANALYSIS</div>
+      <div class="sc-grid" id="h_scenarios"></div>
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="tnav">
+    <button class="tbtn active" onclick="st(0)">📊 พอร์ต</button>
+    <button class="tbtn" onclick="st(1)">📈 Step-Up</button>
+    <button class="tbtn" onclick="st(2)">💵 รายได้</button>
+    <button class="tbtn" onclick="st(3)" id="tbtn_tax">🧾 ภาษี</button>
+    <button class="tbtn" onclick="st(4)">🏛️ บำนาญ</button>
+    <button class="tbtn" onclick="st(5)">🗓 ช่วงอายุ</button>
+    <button class="tbtn" onclick="st(6)">📋 ต้องทำ</button>
+  </div>
+
+  <!-- TAB 0: Portfolio -->
+  <div class="tpane active" id="tp0">
+    <div class="card fade-in">
+      <div class="card-title">พอร์ตที่แนะนำ</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-size:.62rem;color:var(--muted)">ออกแบบสำหรับ</div>
+          <div style="font-size:.76rem;font-weight:700" id="p_label">—</div>
+        </div>
+        <div class="ddbadge" id="p_dd">—</div>
+      </div>
+      <div class="awrap" id="p_alloc"></div>
+      <div class="divider"></div>
+      <div id="p_stats" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="p_msg"></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: Step-Up + Growth -->
+  <div class="tpane" id="tp1">
+    <div class="card fade-in">
+      <div class="card-title">แผน Step-Up DCA</div>
+      <table class="ttable" id="t_step"></table>
+      <div id="t_step_msg"></div>
+    </div>
+    <div class="card fade-in" style="margin-top:6px">
+      <div class="card-title">การเติบโตของพอร์ต</div>
+      <div id="t_growth"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Income -->
+  <div class="tpane" id="tp2">
+    <div class="card fade-in">
+      <div class="card-title">รายได้ต่อเดือน ณ เกษียณ</div>
+      <div id="t_income"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Tax -->
+  <div class="tpane" id="tp3">
+    <div class="card fade-in">
+      <div class="card-title">วางแผนลดหย่อนภาษี</div>
+      <div id="t_tax"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Pension -->
+  <div class="tpane" id="tp4">
+    <div class="card fade-in">
+      <div class="card-title">บำนาญราชการ / กบข.</div>
+      <div id="t_pension"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: Age Guide -->
+  <div class="tpane" id="tp5">
+    <div class="card fade-in">
+      <div class="card-title">คำแนะนำตามช่วงอายุ</div>
+      <div class="tnav" id="age_nav"></div>
+      <div id="t_age"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: Action Checklist -->
+  <div class="tpane" id="tp6">
+    <div class="card fade-in">
+      <div class="card-title">📋 Action Checklist — สิ่งที่ต้องทำเรียงตามลำดับ</div>
+      <div id="t_actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ANNUAL REVIEW ═══ -->
+<div id="annual_section" style="display:none;margin-top:4px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px">
+    <div>
+      <div style="font-size:.6rem;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:.08em">ANNUAL REVIEW</div>
+      <div style="font-size:1rem;font-weight:800;color:var(--text)">📅 อัพเดทประจำปี</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">บันทึกข้อมูลปีนี้</div>
+    <div class="irow">
+      <div class="ig">
+        <div class="ilabel"><span class="linfo">ปี พ.ศ.</span><span class="lv" id="v_ar_year">2569</span></div>
+        <div class="slider-row">
+          <input type="range" id="r_ar_year" min="2568" max="2600" step="1" value="2569" oninput="syncFrom('r_ar_year')">
+          <input type="number" class="num-input" id="n_ar_year" min="2540" max="2620" value="2569" oninput="syncFromNum('r_ar_year')">
+        </div>
+      </div>
+      <div class="ig">
+        <div class="ilabel"><span class="linfo">อายุ</span><span class="lv" id="v_ar_age">44 ปี</span></div>
+        <div class="slider-row">
+          <input type="range" id="r_ar_age" min="22" max="70" step="1" value="44" oninput="syncFrom('r_ar_age')">
+          <input type="number" class="num-input" id="n_ar_age" min="22" max="70" value="44" style="width:55px" oninput="syncFromNum('r_ar_age')">
+        </div>
+      </div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel">
+        <span class="linfo">มูลค่าพอร์ตจริง ณ ปัจจุบัน
+          <span class="tt" tabindex="0"><span class="tt-icon">?</span>
+            <span class="tt-box">มูลค่ารวมของพอร์ตลงทุนจริงทั้งหมด (RMF + SSF + ETF + กองทุน) ณ วันที่บันทึก</span>
+          </span>
+        </span>
+        <span class="lv" id="v_ar_awaf">฿0</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="r_ar_awaf" min="0" max="30000000" step="50000" value="0" oninput="syncFrom('r_ar_awaf')">
+        <input type="number" class="num-input wide" id="n_ar_awaf" min="0" max="100000000" step="10000" value="0" oninput="syncFromNum('r_ar_awaf')">
+      </div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">DCA จริง/เดือน</span><span class="lv" id="v_ar_dca">฿10,000</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_ar_dca" min="0" max="100000" step="1000" value="10000" oninput="syncFrom('r_ar_dca')">
+        <input type="number" class="num-input wide" id="n_ar_dca" min="0" max="500000" step="1000" value="10000" oninput="syncFromNum('r_ar_dca')">
+      </div>
+    </div>
+
+    <div class="ig">
+      <div class="ilabel"><span class="linfo">เงินเดือนปัจจุบัน</span><span class="lv" id="v_ar_sal">฿50,000</span></div>
+      <div class="slider-row">
+        <input type="range" id="r_ar_sal" min="15000" max="500000" step="5000" value="50000" oninput="syncFrom('r_ar_sal')">
+        <input type="number" class="num-input wide" id="n_ar_sal" min="15000" max="1000000" step="1000" value="50000" oninput="syncFromNum('r_ar_sal')">
+      </div>
+    </div>
+
+    <div class="ig" style="margin-top:4px">
+      <div class="ilabel">บันทึกเพิ่มเติม</div>
+      <textarea id="ar_notes" rows="2"
+        style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;color:var(--text);font-size:.67rem;font-family:'Plus Jakarta Sans',sans-serif;resize:vertical;outline:none"
+        placeholder="เช่น ปีนี้เพิ่ม DCA เพราะรายได้คลินิกเพิ่ม..."></textarea>
+    </div>
+    <button class="cbtn" onclick="saveReview()" style="margin-top:4px">💾 บันทึกข้อมูลปีนี้</button>
+    <div style="text-align:center;font-size:.58rem;color:var(--muted);margin-top:4px" id="ar_save_status"></div>
+  </div>
+
+  <div class="card" id="ar_history_card" style="display:none">
+    <div class="card-title">ประวัติการอัพเดท</div>
+    <div id="ar_history"></div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>⚠️ ข้อสำคัญ:</strong> ตัวเลขทั้งหมดเป็นการประมาณการเพื่อวางแผนเท่านั้น <strong>ไม่ใช่คำแนะนำการลงทุน</strong><br>
+  ผลตอบแทนจริงขึ้นอยู่กับสภาวะตลาด อัตราแลกเปลี่ยน และนโยบายภาษีที่อาจเปลี่ยนแปลง<br>
+  ควรปรึกษานักวางแผนการเงินที่ได้รับใบอนุญาตก่อนตัดสินใจลงทุน
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const fmt = n => Math.round(n).toLocaleString('th-TH');
+const fmtM = n => n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'k':fmt(n);
+const B = n => '฿'+fmt(n);
+const gv = id => { const el=document.getElementById(id); return el ? +el.value : 0; };
+
+// Set value for hidden inputs with pill buttons
+function setVal(id, val){
+  const el = document.getElementById(id);
+  if(el) el.value = val;
+  // Highlight active pill
+  const prefix = id === 'r_spouse' ? 'sp_' : 'ch_';
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(btn => {
+    const isActive = btn.id === prefix + val;
+    btn.style.background = isActive ? 'rgba(232,184,75,.2)' : 'var(--surface2)';
+    btn.style.borderColor = isActive ? 'var(--gold)' : 'var(--border)';
+    btn.style.color = isActive ? 'var(--gold)' : 'var(--muted)';
+  });
+  upd();
+}
+
+// ── HYBRID INPUT SYNC ──
+function syncFrom(id){
+  const slider = document.getElementById(id);
+  const num = document.getElementById('n_'+id.substring(2));
+  if(num) num.value = slider.value;
+  upd();
+}
+function syncFromNum(id){
+  const slider = document.getElementById(id);
+  const num = document.getElementById('n_'+id.substring(2));
+  if(slider && num){
+    let v = parseFloat(num.value);
+    if(!isNaN(v)){
+      v = Math.max(+slider.min, Math.min(+slider.max, v));
+      slider.value = v;
+    }
+  }
+  upd();
+}
+
+function upd(){
+  const sa  = gv('r_sa'), ra = gv('r_ra');
+  const today = gv('r_today'), inf = gv('r_inf')/100;
+  const years = Math.max(1, ra - sa);
+  const nominal = Math.round(today * Math.pow(1+inf, years));
+
+  // Update labels
+  const labels = {
+    v_sa: sa+'ปี', v_ra: ra+'ปี', v_today: B(today), v_inf: gv('r_inf')+'%/ปี',
+    v_ds: B(gv('r_ds')), v_sf: gv('r_sf')+' ปี', v_sa2: B(gv('r_sa2')),
+    v_income: B(gv('r_income')), v_ins: B(gv('r_ins')), v_ss: B(gv('r_ss')),
+    v_pvd: B(gv('r_pvd')), v_existrmf: B(gv('r_existrmf')),
+    v_spouse: gv('r_spouse')>0?B(gv('r_spouse')):'฿0',
+    v_child: gv('r_child')+' คน',
+    v_mortgage: B(gv('r_mortgage')), v_donate: B(gv('r_donate')),
+    v_last_sal: B(gv('r_last_sal')),
+    v_gov_yrs: gv('r_gov_yrs')+' ปี', v_ret: gv('r_ret')+'%/ปี',
+    v_yld: gv('r_yld')+'%', v_tax: gv('r_tax')+'%', v_init: B(gv('r_init')),
+    v_ar_year: gv('r_ar_year'), v_ar_age: gv('r_ar_age')+' ปี',
+    v_ar_awaf: B(gv('r_ar_awaf')), v_ar_dca: B(gv('r_ar_dca')), v_ar_sal: B(gv('r_ar_sal')),
+    v_ef: B(gv('r_ef')), v_expense: B(gv('r_expense')),
+    v_hiDebt: B(gv('r_hiDebt')), v_loDebt: B(gv('r_loDebt')),
+    v_cf_sal: B(gv('r_cf_sal')), v_cf_ot: B(gv('r_cf_ot')),
+    v_cf_clinic: B(gv('r_cf_clinic')), v_cf_other: B(gv('r_cf_other')),
+    v_cf_fix: B(gv('r_cf_fix')), v_cf_debt: B(gv('r_cf_debt')), v_cf_family: B(gv('r_cf_family')),
+  };
+  if(document.getElementById('r_gpf_rate')){
+    labels.v_gpf_rate = gv('r_gpf_rate')+'%';
+    labels.v_gpf_yrs = gv('r_gpf_yrs')+' ปี';
+  }
+  for(const[k,v] of Object.entries(labels)){
+    const el = document.getElementById(k); if(el) el.textContent = v;
+  }
+
+  // Target
+  const tgtEl = document.getElementById('v_tgt_auto');
+  if(tgtEl) tgtEl.textContent = B(nominal);
+  const fEl = document.getElementById('v_tgt_formula');
+  if(fEl) fEl.textContent = `${B(today)} × (1+${gv('r_inf')}%)^${years} ปี = ${B(nominal)}`;
+
+  // Comparison pills
+  const pillEl = document.getElementById('v_tgt_pills');
+  if(pillEl){
+    pillEl.innerHTML = [1,2,3,4,5].map(r=>{
+      const v = Math.round(today*Math.pow(1+r/100,years));
+      const active = r === gv('r_inf');
+      return `<span style="background:${active?'rgba(232,184,75,.2)':'var(--surface)'};border:1px solid ${active?'var(--gold)':'var(--border)'};border-radius:6px;padding:2px 8px;font-size:.58rem;color:${active?'var(--gold)':'var(--muted)'};font-family:'DM Mono',monospace">${r}%→${B(v)}</span>`;
+    }).join('');
+  }
+
+  updatePensionPreview();
+  updateGPFRateInfo();
+  updateTaxPreview();
+}
+
+function st(i){
+  document.querySelectorAll('.tbtn').forEach((b,j)=>b.classList.toggle('active',i===j));
+  document.querySelectorAll('.tpane').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+
+function toggleSection(key){
+  const toggle = document.getElementById(key+'_toggle');
+  const collapse = document.getElementById(key+'_collapse');
+  toggle.classList.toggle('open');
+  collapse.classList.toggle('open');
+}
+
+function markTaxFilled(){
+  const el = document.getElementById('tax_status');
+  if(el){el.textContent='✓ กรอกแล้ว'; el.classList.add('filled');}
+}
+
+// ══════════════════════════════════════════════
+// PORTFOLIO PROFILES
+// ══════════════════════════════════════════════
+const PORTS = {
+  long: {
+    label:'Growth Diversified (35+ ปี)', maxDD:.20,
+    assets:[
+      {name:'Global Equity ETF',       ticker:'VT / ACWI',     pct:35, c:'#4d9fff', y:'~1.5%', desc:'หุ้นโลก 2,600+ บริษัท'},
+      {name:'Income ETF (JEPI+SCHD)',   ticker:'50% JEPI+50% SCHD', pct:20, c:'#3dd68c', y:'~5.5%', desc:'Covered call + dividend growth'},
+      {name:'EM Equity ETF',            ticker:'VWO / EEM',     pct:12, c:'#9b7dff', y:'~2.5%', desc:'ตลาดเกิดใหม่ high growth'},
+      {name:'Gold ETF / RMF Gold',      ticker:'GLD / GOLD RMF',pct:13, c:'#e8b84b', y:'~0.8%', desc:'Inflation + crisis hedge'},
+      {name:'Global Bond ETF',          ticker:'BND / BNDW',    pct:12, c:'#ff8c42', y:'~4%',   desc:'Stability buffer'},
+      {name:'Infrastructure / REIT',    ticker:'IFGL / VNQ',    pct:8,  c:'#ff5e5e', y:'~4%',   desc:'Real asset + inflation hedge'},
+    ]
+  },
+  medium: {
+    label:'Balanced Growth (20–34 ปี)', maxDD:.18,
+    assets:[
+      {name:'Global Equity ETF',        ticker:'VT / ACWI',     pct:28, c:'#4d9fff', y:'~1.5%', desc:'หุ้นโลก diversified'},
+      {name:'Income ETF (JEPI+SCHD)',   ticker:'50% JEPI+50% SCHD', pct:27, c:'#3dd68c', y:'~5.5%', desc:'Income + moderate growth'},
+      {name:'Gold ETF / RMF Gold',      ticker:'GLD / GOLD RMF',pct:15, c:'#e8b84b', y:'~0.8%', desc:'Inflation hedge'},
+      {name:'Global Bond ETF',          ticker:'BND / AGG',     pct:20, c:'#ff8c42', y:'~4%',   desc:'Stability + income'},
+      {name:'EM Equity ETF',            ticker:'VWO',           pct:5,  c:'#9b7dff', y:'~2.5%', desc:'Growth booster'},
+      {name:'Infrastructure',           ticker:'IFGL',          pct:5,  c:'#ff5e5e', y:'~4%',   desc:'Real asset'},
+    ]
+  },
+  short: {
+    label:'Income-Tilted (<20 ปี)', maxDD:.15,
+    assets:[
+      {name:'Income ETF (JEPI+SCHD)',   ticker:'60% JEPI+40% SCHD', pct:35, c:'#3dd68c', y:'~6.5%', desc:'Primary income engine'},
+      {name:'Global Bond ETF',          ticker:'BND / VCIT',    pct:25, c:'#ff8c42', y:'~4.5%', desc:'Stability + bond income'},
+      {name:'Global Equity ETF',        ticker:'VT / VYM',      pct:20, c:'#4d9fff', y:'~2.5%', desc:'Growth + dividend'},
+      {name:'Gold ETF / RMF Gold',      ticker:'GLD',           pct:15, c:'#e8b84b', y:'~0.8%', desc:'Safe haven hedge'},
+      {name:'Cash / Short Bond',        ticker:'SGOV / SHY',    pct:5,  c:'#5a7090', y:'~5%',   desc:'Liquidity buffer'},
+    ]
+  }
+};
+
+// ══════════════════════════════════════════════
+// TAX BRACKETS (Thailand 2024)
+// ══════════════════════════════════════════════
+const TAX_BRACKETS = [
+  {min:0,       max:150000,   rate:.00},
+  {min:150001,  max:300000,   rate:.05},
+  {min:300001,  max:500000,   rate:.10},
+  {min:500001,  max:750000,   rate:.15},
+  {min:750001,  max:1000000,  rate:.20},
+  {min:1000001, max:2000000,  rate:.25},
+  {min:2000001, max:5000000,  rate:.30},
+  {min:5000001, max:Infinity, rate:.35},
+];
+function calcTax(taxable){
+  let tax=0;
+  for(const b of TAX_BRACKETS){
+    if(taxable<=0) break;
+    const slice=Math.min(taxable, b.max-b.min+1);
+    tax+=slice*b.rate; taxable-=slice;
+  }
+  return tax;
+}
+function getMarginalRate(income){
+  const deductions = Math.min(income*0.5, 100000) + 60000
+    + gv('r_ss') + Math.min(gv('r_ins'),100000)
+    + gv('r_spouse') + gv('r_child')*30000
+    + Math.min(gv('r_mortgage'),100000);
+  const taxable = Math.max(0, income - deductions);
+  // Donate: max 10% of taxable after other deductions
+  const donateDeduct = Math.min(gv('r_donate'), taxable * 0.10);
+  const finalTaxable = Math.max(0, taxable - donateDeduct);
+  for(let i=TAX_BRACKETS.length-1; i>=0; i--){
+    if(finalTaxable > TAX_BRACKETS[i].min) return TAX_BRACKETS[i].rate;
+  }
+  return 0;
+}
+
+// ══════════════════════════════════════════════
+// SIMULATION
+// ══════════════════════════════════════════════
+function simulate(startDCA, stepAmt, freqYrs, annRet, totalYrs, initial){
+  const mr=annRet/12;
+  let val=initial||0, contrib=initial||0;
+  const yearly=[{yr:0,val,contrib,dca:startDCA}];
+  for(let y=0;y<totalYrs;y++){
+    const dca=startDCA+Math.floor(y/freqYrs)*stepAmt;
+    for(let m=0;m<12;m++){ val=val*(1+mr)+dca; contrib+=dca; }
+    yearly.push({yr:y+1,val,contrib,dca});
+  }
+  return {finalVal:val,totalContrib:contrib-(initial||0),yearly};
+}
+
+function findStep(startDCA,freqYrs,annRet,yrs,targetFV,initial){
+  let lo=0,hi=50000;
+  for(let i=0;i<60;i++){
+    const mid=(lo+hi)/2;
+    const {finalVal}=simulate(startDCA,mid,freqYrs,annRet,yrs,initial);
+    if(finalVal<targetFV) lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+function flatDCA(target,annRet,yrs,initial){
+  const mr=annRet/12,n=yrs*12,factor=(Math.pow(1+mr,n)-1)/mr;
+  const futInit=(initial||0)*Math.pow(1+annRet,yrs);
+  return Math.max(0,(target-futInit)/factor);
+}
+
+// ══════════════════════════════════════════════
+// MAIN CALCULATE
+// ══════════════════════════════════════════════
+function calculate(){
+  const startAge=gv('r_sa'), retireAge=gv('r_ra');
+  const todayVal=gv('r_today'), infRate=gv('r_inf')/100;
+  const years=Math.max(1, retireAge-startAge);
+  const target=Math.round(todayVal*Math.pow(1+infRate,years));
+  const dcaStart=gv('r_ds'), stepFreq=gv('r_sf'), stepAmt=gv('r_sa2');
+  const annualIncome=gv('r_income');
+  const initial=gv('r_init');
+
+  // ★ User-adjustable assumptions
+  const annRet   = gv('r_ret')/100;
+  const yldAt60  = gv('r_yld')/100;
+  const TAX      = gv('r_tax')/100;
+
+  const port=years>=35?PORTS.long:years>=20?PORTS.medium:PORTS.short;
+
+  // Target portfolio
+  const targetGross=target/(1-TAX)*12;
+  const portNeeded=targetGross/yldAt60;
+
+  const {finalVal,totalContrib,yearly}=simulate(dcaStart,stepAmt,stepFreq,annRet,years,initial);
+  const gain=finalVal-totalContrib-initial;
+  const grossMo=finalVal*yldAt60/12;
+  const netMo=grossMo*(1-TAX);
+  const progress=Math.min(100,finalVal/portNeeded*100);
+  const reached=finalVal>=portNeeded;
+  const numSteps=Math.floor((years-1)/stepFreq);
+  const maxDCA=dcaStart+numSteps*stepAmt;
+  const exactStep=findStep(dcaStart,stepFreq,annRet,years,portNeeded,initial);
+  const exactMax=dcaStart+numSteps*exactStep;
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('annual_section').style.display='block';
+  loadReviewHistory();
+
+  // ── HERO ──
+  document.getElementById('h_dca').textContent = B(dcaStart);
+  document.getElementById('h_sub').textContent = `เป้า ${B(target)}/เดือน ณ อายุ ${retireAge} (= ${B(todayVal)} วันนี้ @ เงินเฟ้อ ${gv('r_inf')}%)`;
+  const fc=progress>=100?'#3dd68c':progress>=70?'#e8b84b':'#ff5e5e';
+  document.getElementById('h_pfill').style.cssText=`width:${progress}%;background:${fc}`;
+  document.getElementById('h_plabel').textContent=`${progress.toFixed(0)}% ของเป้า ${B(portNeeded)}`;
+
+  document.getElementById('h_stats').innerHTML=[
+    {l:`พอร์ต ณ อายุ ${retireAge}`, v:B(finalVal), c:reached?'#3dd68c':'#e8b84b'},
+    {l:'รายได้/เดือน (หลังภาษี)', v:B(netMo), c:netMo>=target?'#3dd68c':'#ff5e5e'},
+    {l:'เงินลงทุนรวม',v:B(totalContrib),c:'#4d9fff'},
+    {l:'กำไรจาก Compound',v:B(gain),c:'#3dd68c'},
+  ].map(s=>`<div class="sitem"><div class="sl">${s.l}</div><div class="sv" style="color:${s.c}">${s.v}</div></div>`).join('');
+
+  document.getElementById('h_msg').innerHTML = reached
+    ? `<div class="sbox"><strong>✅ แผนนี้ถึงเป้า!</strong><br>DCA ${B(dcaStart)} → ${B(maxDCA)}/เดือน → ได้ <strong>${B(netMo)}/เดือน</strong> ณ อายุ ${retireAge}</div>`
+    : `<div class="wbox"><strong>⚠️ ยังขาด ${B(portNeeded-finalVal)}</strong><br>ต้องเพิ่ม step เป็น <strong>${B(Math.ceil(exactStep/500)*500)}/ครั้ง</strong> (DCA สูงสุด ${B(Math.ceil(exactMax/500)*500)})<br>หรือ Flat DCA <strong>${B(Math.ceil(flatDCA(portNeeded,annRet,years,initial)/1000)*1000)}/เดือน</strong></div>`;
+
+  // ── SCENARIO ANALYSIS ──
+  const scenarios = [
+    {label:'แย่สุด', retAdj:-0.02, color:'#ff5e5e'},
+    {label:'กรณีฐาน', retAdj:0, color:'#e8b84b'},
+    {label:'ดีสุด', retAdj:+0.02, color:'#3dd68c'},
+  ];
+  document.getElementById('h_scenarios').innerHTML = scenarios.map(sc=>{
+    const r = annRet+sc.retAdj;
+    const sim = simulate(dcaStart,stepAmt,stepFreq,r,years,initial);
+    const gm = sim.finalVal*yldAt60/12*(1-TAX);
+    const ok = gm>=target;
+    return `<div class="sc-card${sc.retAdj===0?' active':''}">
+      <div class="sc-label">${sc.label}</div>
+      <div class="sc-ret" style="color:${sc.color}">${(r*100).toFixed(1)}%/ปี</div>
+      <div class="sc-val" style="color:${ok?'#3dd68c':'#ff5e5e'}">${B(gm)}</div>
+      <div class="sc-sub">พอร์ต ${B(sim.finalVal)}</div>
+      <div class="sc-sub" style="margin-top:1px;color:${ok?'#3dd68c':'#ff5e5e'}">${ok?'✅ ถึงเป้า':'⚠️ ไม่ถึง'}</div>
+    </div>`;
+  }).join('');
+
+  // ── TAB 0: PORTFOLIO ──
+  document.getElementById('p_label').textContent = port.label;
+  document.getElementById('p_dd').textContent=`Max DD ~${(port.maxDD*100).toFixed(0)}%`;
+  document.getElementById('p_alloc').innerHTML=port.assets.map(a=>`
+    <div class="aitem">
+      <div class="adot" style="background:${a.c}"></div>
+      <div class="ainfo">
+        <div class="aname">${a.name}</div>
+        <div class="adesc">${a.ticker} · ${a.desc}</div>
+        <div class="abar"><div class="abf" style="width:${a.pct}%;background:${a.c}"></div></div>
+      </div>
+      <div style="text-align:right">
+        <div class="apct" style="color:${a.c}">${a.pct}%</div>
+        <div class="ayield">${a.y}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('p_stats').innerHTML=[
+    {l:'Expected Return',v:`${(annRet*100).toFixed(1)}%/ปี`,c:'#3dd68c'},
+    {l:'Max Drawdown',v:`~${(port.maxDD*100).toFixed(0)}%`,c:'#e8b84b'},
+    {l:'Yield ถอน',v:`${(yldAt60*100).toFixed(1)}%`,c:'#4d9fff'},
+    {l:'ภาษีหัก ณ ที่จ่าย',v:`${(TAX*100).toFixed(0)}%`,c:'#ff8c42'},
+  ].map(s=>`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;flex:1;min-width:80px"><div style="font-size:.55rem;color:var(--muted);font-family:'DM Mono',monospace">${s.l}</div><div style="font-size:.73rem;font-weight:700;color:${s.c};font-family:'DM Mono',monospace">${s.v}</div></div>`).join('');
+
+  document.getElementById('p_msg').innerHTML=`<div class="ibox"><strong>💡 ทำไมพอร์ตนี้?</strong><br>ออกแบบสำหรับ <strong>${years} ปี</strong> ก่อนเกษียณ<br>Gold+Bond = buffer DD&lt;${(port.maxDD*100).toFixed(0)}% | Income ETF = cash flow<br>Global Equity = growth engine ระยะยาว<br><br><strong>⚙️ สมมติฐานที่ใช้:</strong> ผลตอบแทน ${(annRet*100).toFixed(1)}%/ปี · Yield ${(yldAt60*100).toFixed(1)}% · ภาษี ${(TAX*100).toFixed(0)}%</div>`;
+
+  // ── TAB 1: STEP-UP + GROWTH ──
+  let sHTML='<tr><th>Phase</th><th>อายุ</th><th>DCA/เดือน</th><th>พอร์ตสิ้น Phase</th></tr>';
+  for(let ph=0;ph*stepFreq<years;ph++){
+    const pS=ph*stepFreq, pE=Math.min((ph+1)*stepFreq-1,years-1);
+    const dca=dcaStart+ph*stepAmt;
+    const valEnd=yearly[pE+1]?.val||yearly[pE]?.val||0;
+    sHTML+=`<tr${pE>=years-1?' class="hrow"':''}><td style="color:var(--gold);font-family:'DM Mono',monospace">P${ph+1}</td><td style="color:var(--muted)">${startAge+pS}–${startAge+pE} ปี</td><td style="color:#3dd68c;font-family:'DM Mono',monospace;font-weight:700">${B(dca)}</td><td style="font-family:'DM Mono',monospace">${B(valEnd)}</td></tr>`;
+  }
+  document.getElementById('t_step').innerHTML=sHTML;
+  document.getElementById('t_step_msg').innerHTML=`<div class="ibox"><strong>Step ที่พอดีเป้า: ${B(Math.ceil(exactStep/500)*500)}/ครั้ง</strong><br>DCA สูงสุด ${B(Math.ceil(exactMax/500)*500)}/เดือน ณ ปีสุดท้าย</div>`;
+
+  // Growth bars
+  const maxV=portNeeded*1.05;
+  const miles=[0,Math.floor(years/4),Math.floor(years/2),Math.floor(years*3/4),years];
+  let gHTML='';
+  [...new Set(miles)].sort((a,b)=>a-b).forEach(y=>{
+    if(!yearly[y]) return;
+    const {val,contrib}=yearly[y];
+    const age=startAge+y;
+    const g=val-contrib, pp=val/maxV*100, cp=Math.min(contrib/maxV*100,pp), gp=pp-cp;
+    gHTML+=`<div class="gbrow"><div class="gbh"><span class="gbage" style="${y===years?'color:var(--gold);font-weight:700':''}">${age} ปี${y===years?' 🎯':''}</span><span style="font-family:'DM Mono',monospace;color:${y===years?'#3dd68c':'var(--text)'}">${B(val)}</span></div><div class="gbtrack"><div style="display:flex;height:9px"><div style="width:${cp}%;background:#4d9fff"></div><div style="width:${gp}%;background:#3dd68c"></div></div></div></div>`;
+  });
+  gHTML+=`<div style="display:flex;gap:10px;margin-top:8px;font-size:.6rem;color:var(--muted)"><span><span style="color:#4d9fff">■</span> เงินลงทุน</span><span><span style="color:#3dd68c">■</span> กำไร Compound</span></div>`;
+  document.getElementById('t_growth').innerHTML=gHTML;
+
+  // ── TAB 2: INCOME ──
+  document.getElementById('t_income').innerHTML=`
+    <div style="text-align:center;padding:16px 0 10px">
+      <div style="font-size:.6rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:4px">รายได้ต่อเดือน ณ อายุ ${retireAge}</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:2.4rem;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${B(netMo)}</div>
+      <div style="margin-top:6px;display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center">
+        <span style="background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.3);border-radius:6px;padding:2px 10px;font-size:.6rem;color:#4d9fff">= ${B(todayVal)} วันนี้</span>
+        <span style="background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.3);border-radius:6px;padding:2px 10px;font-size:.6rem;color:var(--gold)">เงินเฟ้อ ${gv('r_inf')}% × ${years}ปี</span>
+      </div>
+    </div>
+    ${[
+      {l:'Gross Income /เดือน (ก่อนภาษี)', v:B(grossMo), c:'#3dd68c'},
+      {l:`ภาษีหัก ณ ที่จ่าย ${(TAX*100).toFixed(0)}%`, v:'-'+B(grossMo*TAX), c:'#ff5e5e'},
+      {l:'รายได้สุทธิ /เดือน', v:B(netMo), c:'#e8b84b'},
+      {l:'เป้าหมาย', v:B(target), c:'#4d9fff'},
+      {l:'ส่วนต่าง', v:(netMo>=target?'เกิน +':'ขาด -')+B(Math.abs(netMo-target)), c:netMo>=target?'#3dd68c':'#ff5e5e'},
+    ].map(r=>`<div class="taxrow"><div class="trl">${r.l}</div><div class="trv" style="color:${r.c}">${r.v}</div></div>`).join('')}
+    <div class="${netMo>=target?'sbox':'wbox'}">${netMo>=target?`<strong>✅ เกินเป้า ${B(netMo-target)}/เดือน!</strong><br>พอร์ต ${B(finalVal)} สร้างรายได้ ${B(netMo)}/เดือน`:`<strong>⚠️ ขาด ${B(target-netMo)}/เดือน</strong><br>ต้องพอร์ต ${B(portNeeded)} ถึงจะได้ ${B(target)}/เดือน`}</div>
+    <div class="gbox" style="margin-top:8px"><strong>⚙️ สมมติฐานที่ใช้ (ปรับได้ในส่วน "สมมติฐาน")</strong><br>Yield ${(yldAt60*100).toFixed(1)}%/ปี · ภาษี ${(TAX*100).toFixed(0)}% · ผลตอบแทน ${(annRet*100).toFixed(1)}%/ปี</div>`;
+
+  // ── TAB 3: TAX ──
+  renderTaxTool(annualIncome, dcaStart, initial, startAge, years, port, annRet);
+
+  // ── TAB 4: PENSION ──
+  renderPensionTab(target, netMo);
+
+  // ── TAB 5: AGE GUIDE ──
+  renderAgeGuide(startAge, retireAge, dcaStart, stepAmt, stepFreq, annRet);
+
+  // ── TAB 6: ACTION CHECKLIST ──
+  renderActionChecklist(dcaStart, target, retireAge, years, annRet);
+
+  // Disable tax tab if not filled
+  const taxBtn = document.getElementById('tbtn_tax');
+  if(annualIncome <= 200000 && !document.getElementById('tax_status')?.classList.contains('filled')){
+    taxBtn?.classList.add('disabled');
+  } else {
+    taxBtn?.classList.remove('disabled');
+  }
+
+  // Scroll to results
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ══════════════════════════════════════════════
+// TAX TOOL — Smart Optimization Engine
+// ══════════════════════════════════════════════
+
+// Live preview in input form
+function updateTaxPreview(){
+  const el = document.getElementById('tax_preview');
+  if(!el) return;
+  const income = gv('r_income');
+  if(income <= 200000){ el.innerHTML='<div style="font-size:.6rem;color:var(--muted)">กรอกรายได้เพื่อดู preview</div>'; return; }
+  const marginal = getMarginalRate(income);
+  const stdDeduct = Math.min(income*0.5, 100000);
+  const fixedD = stdDeduct + 60000 + gv('r_ss') + Math.min(gv('r_ins'),100000) + gv('r_spouse') + gv('r_child')*30000 + Math.min(gv('r_mortgage'),100000);
+  const preDonate = Math.max(0, income - fixedD);
+  const donateD = Math.min(gv('r_donate'), preDonate*0.10);
+  const taxable = Math.max(0, preDonate - donateD);
+  const tax = calcTax(taxable);
+  const totalPersonalDeduct = fixedD + donateD - stdDeduct; // exclude std deduct for display
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:.55rem;color:var(--muted)">ภาษีที่ต้องจ่าย (ก่อน RMF/SSF/ESG)</div>
+        <div style="font-size:1rem;font-weight:800;color:#ff5e5e;font-family:'DM Mono',monospace">${B(tax)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.55rem;color:var(--muted)">อัตราภาษีสูงสุด</div>
+        <div style="font-size:1rem;font-weight:800;color:#e8b84b;font-family:'DM Mono',monospace">${(marginal*100).toFixed(0)}%</div>
+      </div>
+    </div>
+    <div style="font-size:.55rem;color:var(--muted);margin-top:4px">
+      ค่าลดหย่อนส่วนตัวรวม <strong style="color:var(--text)">${B(totalPersonalDeduct)}</strong> · เงินได้สุทธิ <strong style="color:var(--text)">${B(taxable)}</strong>
+    </div>
+    <div style="font-size:.53rem;color:var(--muted2);margin-top:2px">กดคำนวณเพื่อดูคำแนะนำ RMF/SSF/ESG ที่เหมาะสม</div>`;
+}
+
+function renderTaxTool(income, dcaMonth, existRMF, startAge, years, port, annRet){
+  const el = document.getElementById('t_tax');
+  if(!el) return;
+
+  if(income <= 200000){
+    el.innerHTML=`<div class="gbox"><strong>💰 กรุณากรอกรายได้ต่อปี</strong><br>เปิดส่วน "วางแผนลดหย่อนภาษี" ในหน้า Input แล้วกรอกรายได้ก่อนครับ</div>`;
+    return;
+  }
+
+  // ── ข้อมูลจาก input ──
+  const insurance    = Math.min(gv('r_ins'), 100000);
+  const socialSec    = gv('r_ss');
+  const pvdGpf       = gv('r_pvd');
+  const boughtRMFSSF = gv('r_existrmf');
+  const spouse       = gv('r_spouse');
+  const childCount   = gv('r_child');
+  const childDeduct  = childCount * 30000; // simplified: 30k per child
+  const mortgage     = Math.min(gv('r_mortgage'), 100000);
+  const donate       = gv('r_donate');
+
+  // ── คำนวณภาษีฐาน ──
+  const stdDeduct       = Math.min(income*0.5, 100000);
+  const personalExempt  = 60000;
+  const fixedDeductions = stdDeduct + personalExempt + socialSec + insurance + spouse + childDeduct + mortgage;
+  const preDonate       = Math.max(0, income - fixedDeductions);
+  const donateDeduct    = Math.min(donate, preDonate * 0.10); // บริจาค max 10%
+  const baseTaxable     = Math.max(0, preDonate - donateDeduct);
+  const taxBefore       = calcTax(baseTaxable);
+  const marginal        = getMarginalRate(income);
+
+  // ── เพดานลดหย่อนการลงทุน ──
+  const rmfMax     = Math.min(income*0.30, 500000);  // RMF max 30% ไม่เกิน 500k
+  const ssfMax     = Math.min(income*0.30, 200000);  // SSF max 30% ไม่เกิน 200k
+  const combinedMax = 500000;                         // RMF+SSF+PVD+กบข. รวม ≤ 500k
+  const esgMax     = Math.min(income*0.30, 300000);  // ESG แยกเพดาน max 300k
+
+  // ── คำนวณ "ลดหย่อนที่เหลือ" หลังหัก PVD/กบข. + ที่ซื้อแล้ว ──
+  const usedCombined  = pvdGpf + boughtRMFSSF;
+  const remainCombined = Math.max(0, combinedMax - usedCombined);  // เหลือใช้ได้ในเพดาน 500k
+  const remainRMF     = Math.min(rmfMax - boughtRMFSSF, remainCombined);
+
+  // ── Smart Optimization: หาจุดที่ "คุ้มค่าที่สุด" ──
+  // คำนวณภาษีที่ประหยัดได้ทีละขั้น
+  const steps = [];
+  for(let amt=0; amt<=Math.min(remainCombined+100000, 700000); amt+=10000){
+    const rmfSSF = Math.min(amt, remainCombined);
+    const esg    = Math.max(0, amt - remainCombined);
+    const esgCapped = Math.min(esg, esgMax);
+    const totalDeduct = rmfSSF + esgCapped;
+    const newTaxable = Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF - totalDeduct);
+    const newTax = calcTax(newTaxable);
+    const saved = taxBefore - calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF)) ; // tax after existing
+    const addSaved = calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF)) - newTax;
+    const effectiveDiscount = totalDeduct > 0 ? (addSaved / totalDeduct * 100) : 0;
+    steps.push({amt: totalDeduct, rmfSSF, esg: esgCapped, tax: newTax, addSaved, effectiveDiscount});
+  }
+
+  // ภาษีหลังหัก PVD/กบข.+ที่ซื้อแล้ว (baseline)
+  const taxAfterExisting = calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF));
+
+  // หา "จุด sweet spot" — จุดที่ effective discount เริ่มลดลงต่ำกว่า 10% หรือข้ามขั้นภาษีสำคัญ
+  let optimalStep = steps[0];
+  let maxStep = steps[0];
+
+  // หาจุดที่ลดหย่อนเต็มที่
+  const fullRMFSSF = remainCombined;
+  const fullESG    = esgMax;
+  const taxAtFull  = calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF - fullRMFSSF - fullESG));
+  const savedAtFull = taxAfterExisting - taxAtFull;
+
+  // Simulation: แต่ละ bracket ประหยัดเท่าไหร่
+  const bracketAnalysis = [];
+  let remaining = Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF);
+
+  // หา bracket ปัจจุบัน
+  let currentBracket = null;
+  for(let i=TAX_BRACKETS.length-1; i>=0; i--){
+    if(remaining > TAX_BRACKETS[i].min){
+      currentBracket = i;
+      break;
+    }
+  }
+
+  // คำนวณว่าลดหย่อนเท่าไหร่ถึงจะ "ข้าม" ลงไปขั้นถัดไป
+  if(currentBracket !== null){
+    let tempTaxable = remaining;
+    for(let i=currentBracket; i>=0 && tempTaxable>0; i--){
+      const b = TAX_BRACKETS[i];
+      const inThisBracket = Math.min(tempTaxable - b.min, tempTaxable);
+      if(inThisBracket > 0){
+        bracketAnalysis.push({
+          rate: b.rate,
+          amountInBracket: inThisBracket,
+          taxInBracket: inThisBracket * b.rate,
+          deductToExit: tempTaxable - b.min,
+        });
+        tempTaxable = b.min;
+      }
+    }
+  }
+
+  // ── คำแนะนำหลัก ──
+  // กลยุทธ์: ลดหย่อนให้ "คุ้มค่า" = ลงทุนในกองทุนที่ดีต่อพอร์ต + ได้ส่วนลดภาษีด้วย
+  // ถ้า marginal ≤ 5% → ไม่คุ้มล็อคเงิน
+  // ถ้า marginal 10–15% → ลง RMF "พอดี" ในกองที่ดี
+  // ถ้า marginal ≥ 20% → คุ้มมาก ควรลงเต็มเพดานที่ได้ประโยชน์
+
+  let recRMF=0, recSSF=0, recESG=0, strategy='', strategyColor='';
+
+  if(marginal <= 0.05){
+    // ≤5%: ไม่คุ้ม — ลงทุน AWAF อิสระดีกว่า
+    strategy = 'ไม่จำเป็นต้องลดหย่อน';
+    strategyColor = '#5a7090';
+    recRMF = 0; recSSF = 0; recESG = 0;
+  } else if(marginal <= 0.10){
+    // 10%: คุ้มนิดหน่อย — ลง RMF เฉพาะกองที่ดีต่อพอร์ต
+    strategy = 'ลงแค่ที่คุ้ม — เน้น RMF ในกองที่ดี';
+    strategyColor = '#e8b84b';
+    recRMF = Math.min(remainRMF, Math.round(income*0.10/10000)*10000);
+  } else if(marginal <= 0.15){
+    // 15%: คุ้ม — ลง RMF มากขึ้น + อาจเพิ่ม ESG
+    strategy = 'คุ้มค่า — ลง RMF + พิจารณา ESG';
+    strategyColor = '#e8b84b';
+    recRMF = Math.min(remainRMF, Math.round(income*0.15/10000)*10000);
+    recESG = Math.min(esgMax, 50000);
+  } else if(marginal <= 0.25){
+    // 20–25%: คุ้มมาก
+    strategy = 'คุ้มมาก — ลงเต็มเพดาน RMF + ESG';
+    strategyColor = '#3dd68c';
+    recRMF = remainRMF;
+    recESG = Math.min(esgMax, 100000);
+  } else {
+    // 30%+: คุ้มที่สุด
+    strategy = 'คุ้มที่สุด — ลงเต็มทุกช่องทาง';
+    strategyColor = '#3dd68c';
+    recRMF = remainRMF;
+    recESG = Math.min(esgMax, 200000);
+  }
+
+  // ── คำนวณผลลัพธ์ของคำแนะนำ ──
+  const recTotal = recRMF + recESG;
+  const taxAfterRec = calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF - recRMF - recESG));
+  const savedRec = taxAfterExisting - taxAfterRec;
+  const effectiveCost = recTotal - savedRec;
+  const discountPct = recTotal > 0 ? (savedRec/recTotal*100).toFixed(0) : 0;
+
+  // ── คำนวณกรณี "ลงเต็มสิทธิ์" เพื่อเปรียบเทียบ ──
+  const maxRMF = remainRMF;
+  const maxESG = esgMax;
+  const maxTotal = maxRMF + maxESG;
+  const taxAtMax = calcTax(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF - maxRMF - maxESG));
+  const savedMax = taxAfterExisting - taxAtMax;
+  const addSavedVsRec = savedMax - savedRec;
+  const addInvestVsRec = maxTotal - recTotal;
+
+  // ── แนะนำ allocation ──
+  const rmfEquity = Math.round(recRMF * 0.6);
+  const rmfGold = recRMF - rmfEquity;
+
+  // ── RENDER ──
+  el.innerHTML = `
+
+    <!-- ① สถานะภาษีปัจจุบัน -->
+    <div style="text-align:center;padding:14px 0 8px">
+      <div style="font-size:.58rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px">ภาษีที่ต้องจ่าย (ก่อนลดหย่อนการลงทุน)</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:2.2rem;color:#ff5e5e">${B(taxAfterExisting)}</div>
+      <div style="font-size:.6rem;color:var(--muted);margin-top:4px">อัตราภาษีขั้นสูงสุด <strong style="color:#e8b84b">${(marginal*100).toFixed(0)}%</strong> → ทุก ฿10,000 ที่ลดหย่อน ประหยัดได้ <strong style="color:#3dd68c">${B(10000*marginal)}</strong></div>
+    </div>
+
+    ${pvdGpf+boughtRMFSSF > 0 ? `<div style="font-size:.6rem;color:var(--muted);text-align:center;margin-bottom:8px">หักที่ใช้ไปแล้ว: PVD/กบข. ${B(pvdGpf)} + RMF/SSF ${B(boughtRMFSSF)} = ${B(pvdGpf+boughtRMFSSF)} → <strong style="color:var(--text)">เหลือสิทธิ์อีก ${B(remainCombined)}</strong></div>` : ''}
+
+    <!-- สรุปค่าลดหย่อนที่ใช้ไปแล้ว -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+      <div style="font-size:.58rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px">ค่าลดหย่อนที่ใช้ไปแล้ว</div>
+      ${[
+        {l:'หักค่าใช้จ่าย 50% (max 100k)', v:B(stdDeduct), show:true},
+        {l:'ค่าลดหย่อนส่วนตัว', v:B(personalExempt), show:true},
+        {l:'ประกันสังคม', v:B(socialSec), show:socialSec>0},
+        {l:'ประกันชีวิต/สุขภาพ', v:B(insurance), show:insurance>0},
+        {l:'คู่สมรส (ไม่มีรายได้)', v:B(spouse), show:spouse>0},
+        {l:'บุตร ('+childCount+' คน × ฿30,000)', v:B(childDeduct), show:childCount>0},
+        {l:'ดอกเบี้ยบ้าน', v:B(mortgage), show:mortgage>0},
+        {l:'เงินบริจาค', v:B(donateDeduct), show:donateDeduct>0},
+        {l:'PVD/กบข.', v:B(pvdGpf), show:pvdGpf>0},
+        {l:'RMF/SSF ที่ซื้อแล้ว', v:B(boughtRMFSSF), show:boughtRMFSSF>0},
+      ].filter(r=>r.show).map(r=>`<div style="display:flex;justify-content:space-between;font-size:.6rem;padding:2px 0"><span style="color:var(--muted)">${r.l}</span><span style="color:var(--text);font-family:'DM Mono',monospace">${r.v}</span></div>`).join('')}
+      <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;font-size:.62rem;font-weight:700">
+        <span style="color:var(--muted)">เงินได้สุทธิ (ก่อน RMF/SSF เพิ่ม)</span>
+        <span style="color:var(--text);font-family:'DM Mono',monospace">${B(Math.max(0, baseTaxable - pvdGpf - boughtRMFSSF))}</span>
+      </div>
+    </div>
+
+    <!-- ② คำแนะนำหลัก -->
+    <div style="background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.25);border-radius:12px;padding:14px;margin:8px 0">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="font-size:1.5rem">🎯</div>
+        <div>
+          <div style="font-size:.58rem;color:var(--muted);font-family:'DM Mono',monospace">คำแนะนำสำหรับคุณ (Marginal ${(marginal*100).toFixed(0)}%)</div>
+          <div style="font-size:.82rem;font-weight:800;color:${strategyColor}">${strategy}</div>
+        </div>
+      </div>
+
+      <!-- แนะนำลงทุน -->
+      ${recTotal > 0 ? `
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+        ${rmfEquity > 0 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:8px;padding:9px 12px;border:1px solid rgba(77,159,255,.2)">
+          <div>
+            <div style="font-size:.66rem;font-weight:700;color:#4d9fff">RMF Global Equity</div>
+            <div style="font-size:.55rem;color:var(--muted)">KKP PGE RMF / K-US500X RMF</div>
+            <div style="font-size:.53rem;color:var(--muted2)">ดีต่อพอร์ต: เป็น equity core + ลดหย่อนได้</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.92rem;font-weight:800;color:#4d9fff;font-family:'DM Mono',monospace">${B(rmfEquity)}</div>
+            <div style="font-size:.53rem;color:var(--muted)">${B(Math.round(rmfEquity/12))}/เดือน</div>
+          </div>
+        </div>` : ''}
+
+        ${rmfGold > 0 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:8px;padding:9px 12px;border:1px solid rgba(232,184,75,.2)">
+          <div>
+            <div style="font-size:.66rem;font-weight:700;color:#e8b84b">RMF Gold</div>
+            <div style="font-size:.55rem;color:var(--muted)">KFGOLDRMF / SCBGOLDRMF</div>
+            <div style="font-size:.53rem;color:var(--muted2)">ดีต่อพอร์ต: hedge เงินเฟ้อ + ลดหย่อนได้</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.92rem;font-weight:800;color:#e8b84b;font-family:'DM Mono',monospace">${B(rmfGold)}</div>
+            <div style="font-size:.53rem;color:var(--muted)">${B(Math.round(rmfGold/12))}/เดือน</div>
+          </div>
+        </div>` : ''}
+
+        ${recESG > 0 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:8px;padding:9px 12px;border:1px solid rgba(61,214,140,.2)">
+          <div>
+            <div style="font-size:.66rem;font-weight:700;color:#3dd68c">Thai ESG Fund</div>
+            <div style="font-size:.55rem;color:var(--muted)">ล็อค 8 ปี · แยกเพดาน 300k</div>
+            <div style="font-size:.53rem;color:var(--muted2)">เหมาะสำหรับ mid-term · ไม่ต้องรอถึง 55</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.92rem;font-weight:800;color:#3dd68c;font-family:'DM Mono',monospace">${B(recESG)}</div>
+            <div style="font-size:.53rem;color:var(--muted)">${B(Math.round(recESG/12))}/เดือน</div>
+          </div>
+        </div>` : ''}
+      </div>
+
+      <!-- สรุปคำแนะนำ -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+        <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--border)">
+          <div style="font-size:.5rem;color:var(--muted)">ลงทุนรวม</div>
+          <div style="font-size:.82rem;font-weight:800;color:#4d9fff;font-family:'DM Mono',monospace">${B(recTotal)}</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(61,214,140,.2)">
+          <div style="font-size:.5rem;color:var(--muted)">ภาษีที่ประหยัด</div>
+          <div style="font-size:.82rem;font-weight:800;color:#3dd68c;font-family:'DM Mono',monospace">${B(savedRec)}</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(232,184,75,.2)">
+          <div style="font-size:.5rem;color:var(--muted)">ต้นทุนจริง</div>
+          <div style="font-size:.82rem;font-weight:800;color:#e8b84b;font-family:'DM Mono',monospace">${B(effectiveCost)}</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:.62rem;color:var(--muted);line-height:1.6">
+        เหมือนได้ <strong style="color:#3dd68c">ส่วนลด ${discountPct}%</strong> จากการลงทุน<br>
+        ลงทุน ${B(recTotal)} จ่ายจริงแค่ ${B(effectiveCost)} ส่วนที่เหลือ <strong style="color:#3dd68c">${B(savedRec)}</strong> ได้คืนจากภาษี
+      </div>` : `
+      <div style="text-align:center;padding:10px 0;font-size:.68rem;color:var(--muted);line-height:1.7">
+        อัตราภาษีขั้นสูงสุดของคุณอยู่ที่ <strong style="color:var(--text)">${(marginal*100).toFixed(0)}%</strong> เท่านั้น<br>
+        <strong>ส่วนลดจากการลดหย่อนน้อยมาก</strong> ไม่คุ้มกับการล็อคเงินใน RMF จนอายุ 55<br>
+        <strong style="color:#4d9fff">แนะนำ:</strong> ลงทุน DCA ใน ETF โดยตรง (VT, SCHD, JEPI) อิสระกว่า ถอนเมื่อไหร่ก็ได้
+      </div>`}
+    </div>
+
+    <!-- ③ เปรียบเทียบ: คำแนะนำ vs ลดหย่อนเต็มสิทธิ์ -->
+    ${recTotal > 0 && addInvestVsRec > 50000 ? `
+    <div style="margin-top:8px">
+      <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;letter-spacing:.06em">เปรียบเทียบ: คำแนะนำ vs ลดเต็มสิทธิ์</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:10px 12px">
+          <div style="font-size:.58rem;font-weight:700;color:var(--gold);margin-bottom:6px">🎯 แนะนำ (คุ้มค่าสุด)</div>
+          ${pRow('ลงทุน', B(recTotal), '#4d9fff')}
+          ${pRow('ภาษีประหยัด', B(savedRec), '#3dd68c')}
+          ${pRow('ต้นทุนจริง', B(effectiveCost), '#e8b84b')}
+          ${pRow('ส่วนลด', discountPct+'%', '#3dd68c')}
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
+          <div style="font-size:.58rem;font-weight:700;color:var(--muted);margin-bottom:6px">📦 ลดเต็มสิทธิ์ (max)</div>
+          ${pRow('ลงทุน', B(maxTotal), '#4d9fff')}
+          ${pRow('ภาษีประหยัด', B(savedMax), '#3dd68c')}
+          ${pRow('ต้นทุนจริง', B(maxTotal - savedMax), '#e8b84b')}
+          ${pRow('ส่วนลด', maxTotal>0?(savedMax/maxTotal*100).toFixed(0)+'%':'0%', savedMax/maxTotal>=marginal-0.02?'#3dd68c':'#e8b84b')}
+        </div>
+      </div>
+      <div style="font-size:.6rem;color:var(--muted);margin-top:8px;line-height:1.6;text-align:center">
+        ลงเพิ่มอีก <strong style="color:var(--text)">${B(addInvestVsRec)}</strong> → ประหยัดเพิ่ม <strong style="color:#3dd68c">${B(addSavedVsRec)}</strong>
+        ${addInvestVsRec > 0 ? ` (ส่วนลดเฉลี่ย ${(addSavedVsRec/addInvestVsRec*100).toFixed(0)}% — ${addSavedVsRec/addInvestVsRec >= marginal*0.7 ? '<strong style="color:#3dd68c">ยังคุ้ม</strong>' : '<strong style="color:#ff8c42">คุ้มน้อยลง</strong>'})` : ''}
+      </div>
+    </div>` : ''}
+
+    <!-- ④ ตารางขั้นภาษี — แสดงว่าแต่ละขั้นเสียเท่าไหร่ -->
+    <div style="margin-top:12px">
+      <div style="font-size:.6rem;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;letter-spacing:.06em">ขั้นบันไดภาษีของคุณ</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+        ${bracketAnalysis.length > 0 ? bracketAnalysis.map((b,i)=>`
+          <div style="display:flex;align-items:center;padding:8px 12px;${i>0?'border-top:1px solid var(--border)':''}">
+            <div style="flex:1">
+              <div style="font-size:.62rem;color:var(--text)">ขั้น ${(b.rate*100).toFixed(0)}%</div>
+              <div style="font-size:.53rem;color:var(--muted)">เงินในขั้นนี้ ${B(b.amountInBracket)}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:.72rem;font-weight:700;color:#ff5e5e;font-family:'DM Mono',monospace">${B(b.taxInBracket)}</div>
+              <div style="font-size:.52rem;color:var(--muted)">ลดหย่อนอีก ${B(b.deductToExit)} จะข้ามขั้นนี้</div>
+            </div>
+          </div>`).join('') : '<div style="padding:10px 12px;font-size:.62rem;color:var(--muted)">ไม่เสียภาษี</div>'}
+      </div>
+    </div>
+
+    <!-- ⑤ เงื่อนไข RMF/SSF/ESG -->
+    <div class="ibox" style="margin-top:10px">
+      <strong>📋 เงื่อนไขที่ต้องรู้:</strong><br>
+      <strong style="color:#4d9fff">RMF</strong> — ต้องซื้อต่อเนื่องทุกปี (ห้างเว้น 1 ปี) ถอนได้ที่อายุ 55+ และลงทุนมา 5+ ปี<br>
+      <strong style="color:#9b7dff">SSF</strong> — ล็อค 10 ปี (นับจากวันซื้อ) ไม่ต้องซื้อทุกปีก็ได้<br>
+      <strong style="color:#3dd68c">Thai ESG</strong> — ล็อค 8 ปี (นับจากวันซื้อ) แยกเพดาน max 30% ไม่เกิน 300k<br>
+      <strong style="color:#ff8c42">เพดานรวม</strong> — RMF + SSF + PVD + กบข. + ประกันบำนาญ รวมกัน ≤ 500,000/ปี<br>
+      <strong style="color:var(--text)">ESG แยกเพดาน</strong> — ไม่นับรวมใน 500k
+    </div>
+
+    <!-- ⑥ หลักคิดสำคัญ -->
+    <div class="gbox" style="margin-top:8px">
+      <strong>💡 หลักคิดสำคัญ:</strong><br>
+      <strong>① ลงทุนในสิ่งที่ดีต่อพอร์ตก่อน</strong> — RMF Global Equity, RMF Gold เป็นสินทรัพย์ที่ควรมีในพอร์ตอยู่แล้ว ได้ลดหย่อนด้วยคือ bonus<br>
+      <strong>② อย่าลงเพื่อลดหย่อนอย่างเดียว</strong> — ถ้า marginal rate ต่ำ ส่วนลดที่ได้ไม่คุ้มกับการล็อคเงิน<br>
+      <strong>③ สภาพคล่องสำคัญ</strong> — เงินที่ลงใน RMF ถอนก่อน 55 ปี ต้องคืนภาษี+เบี้ยปรับ ถ้าไม่แน่ใจว่าจะใช้เงินก่อนหรือเปล่า ลง SSF หรือ ETF อิสระดีกว่า
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// AGE-BASED INVESTMENT GUIDE
+// ══════════════════════════════════════════════
+let agePhaseIdx = 0;
+function showAgePhase(i, phases){ agePhaseIdx=i; document.querySelectorAll('.apbtn').forEach((b,j)=>b.classList.toggle('active',i===j)); renderAgePhase(phases[i]); }
+
+function renderAgeGuide(startAge, retireAge, dcaStart, stepAmt, stepFreq, annRet){
+  const phases = buildPhases(startAge, retireAge, dcaStart, stepAmt, stepFreq, annRet);
+  const nav = document.getElementById('age_nav');
+  nav.innerHTML = phases.map((p,i)=>`<button class="tbtn apbtn${i===0?' active':''}" onclick="showAgePhase(${i},window._phases)">${p.ageLabel}<br><span style="font-size:.5rem">${p.shortTitle}</span></button>`).join('');
+  window._phases = phases;
+  renderAgePhase(phases[0]);
+}
+
+function buildPhases(startAge, retireAge, dcaStart, stepAmt, stepFreq, annRet){
+  const years = retireAge - startAge;
+  const phases = [];
+  const breakpoints = [];
+  for(let y=0; y*stepFreq<years; y++) breakpoints.push(y*stepFreq);
+  if(!breakpoints.includes(years)) breakpoints.push(years);
+
+  breakpoints.forEach((yStart, idx)=>{
+    const yEnd = idx<breakpoints.length-1 ? breakpoints[idx+1]-1 : years;
+    const ageS = startAge+yStart, ageE = startAge+yEnd;
+    const dca = dcaStart + idx*stepAmt;
+    const {yearly:y1}= simulate(dcaStart,stepAmt,stepFreq,annRet,Math.min(yEnd,years),0);
+    const valEnd = y1[Math.min(yEnd,years)]?.val||0;
+    const yearsLeft = retireAge - ageS;
+
+    let alloc;
+    if(yearsLeft >= 30) alloc=[{name:'Global Equity',pct:40,c:'#4d9fff',note:'Core growth'},{name:'Income ETF',pct:20,c:'#3dd68c',note:'Early income'},{name:'EM Equity',pct:10,c:'#9b7dff',note:'High growth'},{name:'Gold',pct:15,c:'#e8b84b',note:'Hedge'},{name:'Bond',pct:10,c:'#ff8c42',note:'Buffer'},{name:'REIT',pct:5,c:'#ff5e5e',note:'Real asset'}];
+    else if(yearsLeft >= 20) alloc=[{name:'Global Equity',pct:30,c:'#4d9fff',note:'Growth'},{name:'Income ETF',pct:27,c:'#3dd68c',note:'Income'},{name:'Gold',pct:15,c:'#e8b84b',note:'Hedge'},{name:'Bond',pct:20,c:'#ff8c42',note:'Stability'},{name:'EM Equity',pct:5,c:'#9b7dff',note:'Growth'},{name:'REIT',pct:3,c:'#ff5e5e',note:'Real asset'}];
+    else if(yearsLeft >= 10) alloc=[{name:'Income ETF',pct:35,c:'#3dd68c',note:'Income focus'},{name:'Bond',pct:25,c:'#ff8c42',note:'Stability'},{name:'Global Equity',pct:20,c:'#4d9fff',note:'Growth'},{name:'Gold',pct:15,c:'#e8b84b',note:'Safe haven'},{name:'Cash',pct:5,c:'#5a7090',note:'Liquidity'}];
+    else alloc=[{name:'Income ETF',pct:40,c:'#3dd68c',note:'Primary income'},{name:'Bond',pct:30,c:'#ff8c42',note:'Core stability'},{name:'Gold',pct:15,c:'#e8b84b',note:'Hedge'},{name:'Global Equity',pct:10,c:'#4d9fff',note:'Moderate growth'},{name:'Cash',pct:5,c:'#5a7090',note:'Liquidity'}];
+
+    const shortTitle = yearsLeft>=30?'สร้างฐาน':yearsLeft>=20?'เร่งเติบโต':yearsLeft>=10?'เก็บเกี่ยว':'เตรียมเกษียณ';
+    const actions = getPhaseActions(yearsLeft, dca);
+
+    phases.push({ageS, ageE, ageLabel:`${ageS}–${ageE}`, shortTitle, dca, valEnd, alloc, actions, yearsLeft});
+  });
+  return phases;
+}
+
+function getPhaseActions(yearsLeft, dca){
+  if(yearsLeft >= 30) return [`DCA ${B(dca)}/เดือน — เน้น equity เป็นหลัก`,`ทำ emergency fund 6 เดือนก่อน`,`เริ่มลงทุน RMF เพื่อลดหย่อนภาษี`,`ซื้อประกันสุขภาพ + ประกันรายได้`];
+  if(yearsLeft >= 20) return [`DCA ${B(dca)}/เดือน — เพิ่มตามรายได้`,`Rebalance พอร์ตปีละครั้ง`,`เพิ่มสัดส่วน income ETF ทุก 5 ปี`,`ตรวจสอบ RMF+SSF ให้ optimize ภาษี`];
+  if(yearsLeft >= 10) return [`DCA ${B(dca)}/เดือน — เน้น income`,`Shift equity → income ETF + bond`,`วางแผน RMF withdrawal (ถอนได้ที่ 55+)`,`สร้าง Cash Buffer 12 เดือน`];
+  return [`DCA ${B(dca)}/เดือน — ช่วงสุดท้าย`,`Glide path: เพิ่ม bond 30%+`,`เตรียม withdrawal plan ให้ชัดเจน`,`ตรวจสอบ income stream ให้ได้ตามเป้า`];
+}
+
+function renderAgePhase(phase){
+  document.getElementById('t_age').innerHTML=`
+    <div class="phase-card" style="border-color:rgba(232,184,75,.3);background:rgba(232,184,75,.04)">
+      <div class="phase-head">
+        <div>
+          <div class="phase-age" style="color:var(--gold)">อายุ ${phase.ageS}–${phase.ageE} ปี</div>
+          <div class="phase-title">${phase.shortTitle} — DCA <span style="color:var(--green)">${B(phase.dca)}</span>/เดือน</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:.6rem;color:var(--muted)">พอร์ตปลาย phase</div>
+          <div style="font-size:.88rem;font-weight:800;color:#3dd68c;font-family:'DM Mono',monospace">${B(phase.valEnd)}</div>
+        </div>
+      </div>
+      <div style="font-size:.62rem;color:var(--muted);margin-bottom:8px;font-family:'DM Mono',monospace">การจัดสรรพอร์ต</div>
+      <div class="phase-alloc">
+        ${phase.alloc.map(a=>`<div class="pa-row"><div class="pa-dot" style="background:${a.c}"></div><div style="flex:1"><div class="pa-name">${a.name} <span style="color:var(--muted2);font-size:.57rem">${a.note}</span></div><div class="pa-bar"><div class="pa-bf" style="width:${a.pct}%;background:${a.c}"></div></div></div><div class="pa-pct" style="color:${a.c}">${a.pct}%</div></div>`).join('')}
+      </div>
+      <div style="font-size:.62rem;color:var(--muted);margin:8px 0 4px;font-family:'DM Mono',monospace">สิ่งที่ต้องทำ</div>
+      <ul class="phase-actions">${phase.actions.map(a=>`<li>${a}</li>`).join('')}</ul>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// PENSION
+// ══════════════════════════════════════════════
+function togglePension(){
+  const on = document.getElementById('pension_on').checked;
+  document.getElementById('pension_fields').style.display = on ? 'block' : 'none';
+  document.getElementById('pension_badge').style.display = on ? 'inline' : 'none';
+  const track = document.getElementById('pension_slider_track');
+  const thumb = document.getElementById('pension_slider_thumb');
+  track.style.background = on ? 'rgba(61,214,140,.4)' : 'var(--border2)';
+  thumb.style.background = on ? '#3dd68c' : '#5a7090';
+  thumb.style.left = on ? '20px' : '2px';
+  upd();
+}
+
+function toggleGPF(){
+  const on = document.getElementById('gpf_on').checked;
+  const track = document.getElementById('gpf_slider_track');
+  const thumb = document.getElementById('gpf_slider_thumb');
+  const sec = document.getElementById('gpf_rate_section');
+  track.style.background = on ? 'rgba(61,214,140,.4)' : 'var(--border2)';
+  thumb.style.background = on ? '#3dd68c' : '#5a7090';
+  thumb.style.left = on ? '20px' : '2px';
+  if(sec) sec.style.display = on ? 'block' : 'none';
+  upd();
+}
+
+function calcPension(){
+  if(!document.getElementById('pension_on')?.checked) return null;
+  const lastSal = gv('r_last_sal');
+  const govYrs = gv('r_gov_yrs');
+  const isGPF = document.getElementById('gpf_on')?.checked;
+  const gpfRate = isGPF ? (gv('r_gpf_rate')||3)/100 : 0;
+  const gpfYrs = isGPF ? gv('r_gpf_yrs') : 0;  // ★ แยกปีสมาชิก กบข.
+  const govRate = 0.03;
+  const totalContribRate = gpfRate + govRate;
+  const gpfReturn = 0.05;
+  const typeEl = document.querySelector('input[name="pension_type"]:checked');
+  const type = typeEl ? typeEl.value : 'pension';
+
+  if(type === 'gratuity' || govYrs < 20){
+    const gratuity = lastSal * govYrs;
+    const gpfFund = isGPF ? calcGPFFund(lastSal, totalContribRate, gpfYrs, gpfReturn) : 0;
+    return { type:'gratuity', gratuity, gpfFund, gpfRate, govRate, totalContribRate, lastSal, govYrs, gpfYrs, isGPF };
+  }
+
+  let baseRate = Math.min(govYrs / 50, 0.70);
+  let pension = lastSal * baseRate;
+  let gpfFund = 0;
+  let pensionReduction = 0;
+
+  if(isGPF){
+    // ★ ใช้ gpfYrs แทน govYrs สำหรับคำนวณ reduction
+    pensionReduction = Math.min(gpfYrs * 0.02, 0.30);
+    pension = pension * (1 - pensionReduction);
+    gpfFund = calcGPFFund(lastSal, totalContribRate, gpfYrs, gpfReturn);
+  }
+
+  return { type:'pension', pension, pensionReduction, baseRate, gpfFund, gpfRate, govRate, totalContribRate, lastSal, govYrs, gpfYrs, isGPF };
+}
+
+function calcGPFFund(lastSal, totalRate, years, annReturn){
+  const avgSal = lastSal * 0.65;
+  const monthly = avgSal * totalRate;
+  const mr = annReturn / 12, n = years * 12;
+  return monthly * (Math.pow(1+mr, n) - 1) / mr;
+}
+
+function updateGPFRateInfo(){
+  const el = document.getElementById('gpf_rate_info');
+  if(!el || !document.getElementById('gpf_on')?.checked) return;
+  const rate = gv('r_gpf_rate');
+  const lastSal = gv('r_last_sal');
+  const gpfYrs = gv('r_gpf_yrs');
+  const govRate = 3;
+  const totalRate = rate + govRate;
+  const avgSal = lastSal * 0.65;
+  const myContrib = avgSal * rate/100;
+  const govContrib = avgSal * 0.03;
+  const totalMo = myContrib + govContrib;
+  const mr = 0.05/12, n = gpfYrs*12;
+  const fund = totalMo * (Math.pow(1+mr,n)-1)/mr;
+  const pensionCut = Math.min(gpfYrs*0.02*100, 30);
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">
+      <div style="background:var(--surface);border-radius:6px;padding:7px 9px">
+        <div style="font-size:.55rem;color:var(--muted)">ฉันส่ง/เดือน</div>
+        <div style="font-size:.78rem;font-weight:800;color:#4d9fff;font-family:'DM Mono',monospace">${B(myContrib)}</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:7px 9px">
+        <div style="font-size:.55rem;color:var(--muted)">รัฐบาลส่ง/เดือน</div>
+        <div style="font-size:.78rem;font-weight:800;color:#3dd68c;font-family:'DM Mono',monospace">${B(govContrib)}</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:7px 9px">
+        <div style="font-size:.55rem;color:var(--muted)">กบข. ณ เกษียณ</div>
+        <div style="font-size:.78rem;font-weight:800;color:#9b7dff;font-family:'DM Mono',monospace">${B(fund)}</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:7px 9px">
+        <div style="font-size:.55rem;color:var(--muted)">บำนาญลดลง</div>
+        <div style="font-size:.78rem;font-weight:800;color:#ff8c42;font-family:'DM Mono',monospace">${pensionCut.toFixed(0)}%</div>
+        <div style="font-size:.5rem;color:var(--muted2)">สมาชิก ${gpfYrs} ปี × 2%</div>
+      </div>
+    </div>`;
+}
+
+function renderPensionTab(target, awafNetMo){
+  const p = calcPension();
+  const el = document.getElementById('t_pension');
+  if(!el) return;
+  if(!p){
+    el.innerHTML=`<div class="gbox"><strong>🏛️ ยังไม่ได้เปิดใช้งาน</strong><br>ไปที่ส่วน "บำนาญราชการ / กบข." ในหน้า Input แล้วเปิดสวิตช์ครับ</div>`;
+    return;
+  }
+
+  const retireAge = gv('r_ra');
+  const gpfMonthlyIncome = p.isGPF ? p.gpfFund * 0.04 * 0.70 / 12 : 0;
+
+  if(p.type === 'gratuity'){
+    const totalGet = p.gratuity + (p.isGPF ? p.gpfFund : 0);
+    const incomeFromGratuity = totalGet * 0.04 * 0.70 / 12;
+    const totalIncome = awafNetMo + incomeFromGratuity;
+    el.innerHTML=`
+      <div class="wbox" style="margin-bottom:12px"><strong>⚠️ อายุราชการ ${p.govYrs} ปี — ได้ "บำเหน็จ"</strong><br>ต้อง 20+ ปี ถึงจะได้บำนาญรายเดือน</div>
+      ${pRow('เงินเดือนสุดท้าย', B(p.lastSal),'var(--text)')}
+      ${pRow('อายุราชการ', p.govYrs+' ปี','var(--text)')}
+      ${pRow('บำเหน็จ (เงินเดือน × ปี)', B(p.gratuity),'#e8b84b')}
+      ${p.isGPF?`<div style="background:rgba(155,125,255,.08);border:1px solid rgba(155,125,255,.2);border-radius:8px;padding:9px 12px;margin:6px 0"><div style="font-size:.6rem;font-weight:700;color:#9b7dff;margin-bottom:4px">กบข. (สมาชิก ${p.gpfYrs} ปี)</div>${pRow('เงิน กบข. สะสม', B(p.gpfFund),'#9b7dff')}</div>`:''}
+      ${pRow('รวมทั้งหมด', B(totalGet),'#4d9fff')}
+      <div class="ibox"><strong>💡 แนะนำ:</strong> นำ ${B(totalGet)} ลงทุนใน Income Fund → <strong>${B(incomeFromGratuity)}/เดือน</strong><br>รวม AWAF ได้ <strong>${B(totalIncome)}/เดือน</strong></div>`;
+    return;
+  }
+
+  const combinedIncome = awafNetMo + p.pension + gpfMonthlyIncome;
+  el.innerHTML=`
+    <div class="sbox" style="margin-bottom:12px"><strong>✅ มีสิทธิ์รับบำนาญ!</strong> อายุราชการ ${p.govYrs} ปี${p.isGPF?' · สมาชิก กบข. '+p.gpfYrs+' ปี':''}</div>
+    <div style="text-align:center;padding:14px 0 10px">
+      <div style="font-size:.6rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px">บำนาญรายเดือน (ไม่เสียภาษี)</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:2.2rem;color:#3dd68c">${B(p.pension)}</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:3px">= ${B(p.lastSal)} × ${(p.baseRate*100).toFixed(0)}%${p.isGPF?' × (1-'+((p.pensionReduction||0)*100).toFixed(0)+'% กบข.)':''}</div>
+    </div>
+    ${pRow('เงินเดือนสุดท้าย', B(p.lastSal), 'var(--text)')}
+    ${pRow('อัตราบำนาญ', (p.baseRate*100).toFixed(0)+'%', '#e8b84b')}
+    ${p.isGPF ? pRow('ลดเพราะ กบข. (-'+(p.pensionReduction*100).toFixed(0)+'%)', '-'+B(p.lastSal*p.baseRate*p.pensionReduction), '#ff8c42') : ''}
+    ${pRow('บำนาญสุทธิ/เดือน', B(p.pension), '#3dd68c')}
+    ${p.isGPF ? `<div style="background:rgba(155,125,255,.08);border:1px solid rgba(155,125,255,.2);border-radius:8px;padding:9px 12px;margin:6px 0"><div style="font-size:.6rem;font-weight:700;color:#9b7dff;margin-bottom:4px">กบข. (สมาชิก ${p.gpfYrs} ปี · ส่ง ${(p.gpfRate*100).toFixed(0)}%+รัฐ 3%)</div>${pRow('เงิน กบข. สะสม', B(p.gpfFund),'#9b7dff')}${pRow('Income กบข./เดือน (@4% SWR)', B(gpfMonthlyIncome),'#9b7dff')}</div>` : ''}
+
+    <div style="background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:12px;margin-top:10px">
+      <div style="font-size:.62rem;font-weight:700;color:var(--gold);margin-bottom:8px">📊 Income รวม ณ อายุ ${retireAge}</div>
+      ${pRow('รายได้จากพอร์ตลงทุน', B(awafNetMo), '#60a5fa')}
+      ${pRow('บำนาญราชการ (ไม่เสียภาษี)', B(p.pension), '#3dd68c')}
+      ${p.isGPF ? pRow('Income จาก กบข.', B(gpfMonthlyIncome), '#9b7dff') : ''}
+      <div style="border-top:1px solid rgba(232,184,75,.3);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-size:.72rem">
+        <span style="font-weight:700">รวม</span>
+        <span style="font-weight:800;font-family:'DM Mono',monospace;color:${combinedIncome>=target?'#3dd68c':'#f87171'}">${B(combinedIncome)}/เดือน</span>
+      </div>
+    </div>
+    <div class="${combinedIncome>=target?'sbox':'wbox'}" style="margin-top:8px">
+      ${combinedIncome>=target
+        ? `<strong>🎉 เกินเป้า ${B(combinedIncome-target)}/เดือน!</strong>`
+        : `<strong>⚠️ ยังขาด ${B(target-combinedIncome)}/เดือน</strong> — ต้องเพิ่ม DCA`}
+    </div>
+    <div class="ibox" style="margin-top:8px"><strong>💡 ข้อควรรู้:</strong><br>• บำนาญราชการ <strong>ไม่เสียภาษีเงินได้</strong><br>• บำนาญอาจปรับขึ้นตามเงินเฟ้อ (มติ ครม.)<br>• กบข. — รับคืนเป็นก้อนเมื่อออกจากราชการ</div>`;
+}
+
+function pRow(l, v, c){
+  return `<div class="taxrow"><div class="trl">${l}</div><div class="trv" style="color:${c}">${v}</div></div>`;
+}
+
+function updatePensionPreview(){
+  const el = document.getElementById('pension_preview');
+  if(!el) return;
+  const p = calcPension();
+  if(!p){ el.innerHTML=''; return; }
+  if(p.type==='gratuity'){
+    el.innerHTML=`<div style="font-size:.62rem;color:var(--muted);margin-bottom:4px">ผลลัพธ์ (บำเหน็จ)</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#e8b84b;font-family:'DM Mono',monospace">${B(p.gratuity+(p.gpfFund||0))}</div>
+      <div style="font-size:.58rem;color:var(--muted);margin-top:2px">บำเหน็จ ${B(p.gratuity)}${p.isGPF?' + กบข. ~'+B(p.gpfFund||0):''}</div>`;
+  } else {
+    el.innerHTML=`<div style="font-size:.62rem;color:var(--muted);margin-bottom:4px">ผลลัพธ์ (บำนาญ)</div>
+      <div style="font-size:1.1rem;font-weight:800;color:#3dd68c;font-family:'DM Mono',monospace">${B(p.pension)}/เดือน</div>
+      <div style="font-size:.58rem;color:var(--muted);margin-top:2px">ตลอดชีพ ไม่เสียภาษี${p.isGPF?' | กบข. ~'+B(p.gpfFund||0):''}</div>`;
+  }
+}
+
+
+// ══════════════════════════════════════════════
+// DATA PERSISTENCE
+// ══════════════════════════════════════════════
+const INPUT_KEY = 'med_retire_inputs_v8';
+const AR_KEY = 'medical_retire_reviews';
+
+function saveInputs(){
+  const ids = ['r_sa','r_ra','r_today','r_inf','r_ds','r_sf','r_sa2','r_ret','r_yld','r_tax','r_init','r_income','r_ins','r_ss','r_pvd','r_existrmf','r_spouse','r_child','r_mortgage','r_donate','r_last_sal','r_gov_yrs','r_gpf_rate','r_gpf_yrs','r_ef','r_expense','r_hiDebt','r_loDebt','r_hasIns','r_hasLife','r_cf_sal','r_cf_ot','r_cf_clinic','r_cf_other','r_cf_fix','r_cf_debt','r_cf_family'];
+  const data = {};
+  ids.forEach(id => { const el=document.getElementById(id); if(el) data[id]=el.value; });
+  data.pension_on = document.getElementById('pension_on')?.checked || false;
+  data.gpf_on = document.getElementById('gpf_on')?.checked || false;
+  const typeEl = document.querySelector('input[name="pension_type"]:checked');
+  data.pension_type = typeEl ? typeEl.value : 'pension';
+  localStorage.setItem(INPUT_KEY, JSON.stringify(data));
+  showToast('✅ บันทึกค่า Input แล้ว');
+}
+
+function loadInputs(){
+  try {
+    const data = JSON.parse(localStorage.getItem(INPUT_KEY));
+    if(!data) return;
+    for(const[id,v] of Object.entries(data)){
+      if(id==='pension_on'||id==='gpf_on'||id==='pension_type') continue;
+      const slider = document.getElementById(id);
+      const num = document.getElementById('n_'+id.substring(2));
+      if(slider){ slider.value = v; }
+      if(num){ num.value = v; }
+    }
+    if(data.pension_on){
+      document.getElementById('pension_on').checked = true;
+      togglePension();
+    }
+    if(data.gpf_on){
+      document.getElementById('gpf_on').checked = true;
+      toggleGPF();
+    }
+    if(data.pension_type){
+      const radio = document.querySelector(`input[name="pension_type"][value="${data.pension_type}"]`);
+      if(radio) radio.checked = true;
+    }
+    // Restore pill button states
+    if(data.r_spouse) setVal('r_spouse', +data.r_spouse);
+    if(data.r_child) setVal('r_child', +data.r_child);
+    if(data.r_hasIns) setHealthVal('r_hasIns', +data.r_hasIns);
+    if(data.r_hasLife) setHealthVal('r_hasLife', +data.r_hasLife);
+    // Mark tax as filled if income was set
+    if(data.r_income && +data.r_income > 200000) markTaxFilled();
+    upd();
+  } catch(e){}
+}
+
+function exportAll(){
+  const data = {
+    version: 'v8',
+    exportedAt: new Date().toISOString(),
+    inputs: JSON.parse(localStorage.getItem(INPUT_KEY) || '{}'),
+    reviews: getReviews(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `retirement_plan_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('📤 Export สำเร็จ');
+}
+
+function importAll(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const data = JSON.parse(e.target.result);
+      if(data.inputs) localStorage.setItem(INPUT_KEY, JSON.stringify(data.inputs));
+      if(data.reviews) saveReviews(data.reviews);
+      loadInputs();
+      loadReviewHistory();
+      showToast('📥 Import สำเร็จ — โหลดข้อมูลแล้ว');
+    } catch(err){
+      showToast('❌ ไฟล์ไม่ถูกต้อง');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function showToast(msg){
+  let t = document.getElementById('_toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = '_toast';
+    t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a2640;border:1px solid var(--gold);color:var(--gold);padding:8px 20px;border-radius:10px;font-size:.72rem;z-index:999;font-family:"Plus Jakarta Sans",sans-serif;opacity:0;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(()=>{ t.style.opacity = '0'; }, 2500);
+}
+
+// ══════════════════════════════════════════════
+// ANNUAL REVIEW — localStorage
+// ══════════════════════════════════════════════
+function getReviews(){ try { return JSON.parse(localStorage.getItem(AR_KEY) || '[]'); } catch(e){ return []; } }
+function saveReviews(reviews){ localStorage.setItem(AR_KEY, JSON.stringify(reviews)); }
+
+function saveReview(){
+  const year = +document.getElementById('r_ar_year').value;
+  const age = +document.getElementById('r_ar_age').value;
+  const awaf = +document.getElementById('r_ar_awaf').value;
+  const dca = +document.getElementById('r_ar_dca').value;
+  const sal = +document.getElementById('r_ar_sal').value;
+  const notes = document.getElementById('ar_notes').value.trim();
+
+  const review = {
+    id: Date.now(), year, age, awaf, dca, sal, notes,
+    newTarget: 0,
+    savedAt: new Date().toISOString(),
+    planRetireAge: gv('r_ra'), planTodayVal: gv('r_today'),
+    planInfRate: gv('r_inf'), planStepFreq: gv('r_sf'), planStepAmt: gv('r_sa2'),
+  };
+
+  const reviews = getReviews();
+  const idx = reviews.findIndex(r => r.year === year);
+  if(idx >= 0) reviews[idx] = review;
+  else reviews.push(review);
+  reviews.sort((a,b) => a.year - b.year);
+  saveReviews(reviews);
+  showToast(`✅ บันทึกปี ${year} แล้ว`);
+  loadReviewHistory();
+}
+
+function deleteReview(id){
+  const reviews = getReviews().filter(r => r.id !== id);
+  saveReviews(reviews);
+  loadReviewHistory();
+}
+
+function loadReviewHistory(){
+  const reviews = getReviews();
+  const card = document.getElementById('ar_history_card');
+  const el = document.getElementById('ar_history');
+  if(!reviews.length){ card.style.display='none'; return; }
+  card.style.display = 'block';
+
+  const retireAge = gv('r_ra');
+  const annRet = gv('r_ret')/100 || 0.07;
+  const yldAt60 = gv('r_yld')/100 || 0.05;
+  const TAX = gv('r_tax')/100 || 0.15;
+
+  let html = '';
+  reviews.forEach(r => {
+    const yrsLeft = retireAge - r.age;
+    if(yrsLeft <= 0) return;
+    const mr = annRet/12, n = yrsLeft*12;
+    const awafGrown = r.awaf * Math.pow(1+annRet, yrsLeft);
+    const dcaFV = r.dca * (Math.pow(1+mr,n)-1)/mr;
+    const projTotal = awafGrown + dcaFV;
+    const projIncome = projTotal * yldAt60 / 12 * (1 - TAX);
+
+    const todayVal = gv('r_today') || 100000;
+    const infRate = gv('r_inf')/100 || 0.03;
+    const target = Math.round(todayVal * Math.pow(1+infRate, retireAge - gv('r_sa')));
+    const targetGross = target/(1-TAX)*12;
+    const portNeeded = targetGross/yldAt60;
+
+    const progress = Math.min(100, projTotal/portNeeded*100);
+    const onTrack = projTotal >= portNeeded;
+    const pColor = progress>=100?'#3dd68c':progress>=70?'#e8b84b':'#ff5e5e';
+
+    html += `
+    <div style="background:var(--surface2);border:1px solid ${onTrack?'rgba(61,214,140,.3)':'rgba(255,94,94,.25)'};border-radius:12px;padding:13px 14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div style="font-size:.62rem;color:var(--muted);font-family:'DM Mono',monospace">ปี ${r.year} · อายุ ${r.age} · เหลือ ${yrsLeft} ปี</div>
+          <div style="font-size:.76rem;font-weight:800;color:${pColor};margin-top:2px">${onTrack?'✅ อยู่บน Track':'⚠️ ต้องปรับแผน'}</div>
+        </div>
+        <button onclick="deleteReview(${r.id})" style="background:rgba(255,94,94,.1);border:1px solid rgba(255,94,94,.25);color:#ff5e5e;border-radius:6px;padding:3px 10px;font-size:.58rem;cursor:pointer">ลบ</button>
+      </div>
+      <div style="background:var(--border);border-radius:999px;height:8px;overflow:hidden;margin-bottom:8px">
+        <div style="width:${progress}%;height:8px;background:${pColor};border-radius:999px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:var(--surface);border-radius:8px;padding:7px 9px;border:1px solid var(--border)">
+          <div style="font-size:.55rem;color:var(--muted)">พอร์ตจริง</div>
+          <div style="font-size:.78rem;font-weight:700;color:#60a5fa;font-family:'DM Mono',monospace">${B(r.awaf)}</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:7px 9px;border:1px solid var(--border)">
+          <div style="font-size:.55rem;color:var(--muted)">Projection</div>
+          <div style="font-size:.78rem;font-weight:700;color:${pColor};font-family:'DM Mono',monospace">${B(projTotal)}</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:7px 9px;border:1px solid var(--border)">
+          <div style="font-size:.55rem;color:var(--muted)">DCA จริง/เดือน</div>
+          <div style="font-size:.78rem;font-weight:700;color:#3dd68c;font-family:'DM Mono',monospace">${B(r.dca)}</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:7px 9px;border:1px solid var(--border)">
+          <div style="font-size:.55rem;color:var(--muted)">Progress</div>
+          <div style="font-size:.78rem;font-weight:700;color:${pColor};font-family:'DM Mono',monospace">${progress.toFixed(0)}%</div>
+        </div>
+      </div>
+      ${r.notes ? `<div style="margin-top:6px;font-size:.6rem;color:var(--muted);font-style:italic">📝 ${r.notes}</div>` : ''}
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+
+// ══════════════════════════════════════════════
+// FINANCIAL HEALTH SCORE
+// ══════════════════════════════════════════════
+function setHealthVal(id, val){
+  const el = document.getElementById(id);
+  if(el) el.value = val;
+  const prefix = id==='r_hasIns'?'ins_':'life_';
+  [0,1].forEach(n => {
+    const btn = document.getElementById(prefix+n);
+    if(btn){
+      const active = n===val;
+      btn.style.background = active?'rgba(232,184,75,.2)':'var(--surface2)';
+      btn.style.borderColor = active?'var(--gold)':'var(--border)';
+      btn.style.color = active?'var(--gold)':'var(--muted)';
+    }
+  });
+  updateHealthScore();
+}
+
+function updateHealthScore(){
+  const el = document.getElementById('health_result');
+  if(!el) return;
+
+  const ef = gv('r_ef');
+  const expense = gv('r_expense') || 30000;
+  const hiDebt = gv('r_hiDebt');
+  const loDebt = gv('r_loDebt');
+  const hasIns = gv('r_hasIns');
+  const hasLife = gv('r_hasLife');
+
+  const efMonths = expense > 0 ? ef / expense : 0;
+
+  // Score calculation (0-100)
+  let score = 0;
+  const items = [];
+
+  // 1. Emergency Fund (30 pts)
+  const efScore = Math.min(30, efMonths / 6 * 30);
+  score += efScore;
+  if(efMonths < 3) items.push({priority:1, status:'🔴', label:'สร้าง Emergency Fund', detail:`มี ${efMonths.toFixed(1)} เดือน — ต้องมีอย่างน้อย 6 เดือน (${B(expense*6)})`, action:'เปิดบัญชีออมทรัพย์ดอกเบี้ยสูง โอนเข้าทุกเดือนจนครบ', color:'#ff5e5e'});
+  else if(efMonths < 6) items.push({priority:2, status:'🟡', label:'เพิ่ม Emergency Fund', detail:`มี ${efMonths.toFixed(1)} เดือน — เป้า 6 เดือน ขาดอีก ${B(expense*6 - ef)}`, action:'ทยอยเพิ่มเดือนละ '+B(Math.ceil((expense*6-ef)/6/1000)*1000), color:'#e8b84b'});
+  else items.push({priority:9, status:'✅', label:'Emergency Fund เพียงพอ', detail:`${efMonths.toFixed(1)} เดือน (${B(ef)})`, action:'รักษาระดับไว้ ไม่ต้องเพิ่ม', color:'#3dd68c'});
+
+  // 2. High-interest debt (25 pts)
+  const debtScore = hiDebt === 0 ? 25 : Math.max(0, 25 - hiDebt/100000*5);
+  score += debtScore;
+  if(hiDebt > 0) items.push({priority:0, status:'🔴', label:'ปิดหนี้ดอกเบี้ยสูง ก่อนลงทุน', detail:`มีหนี้ ${B(hiDebt)} (OD/บัตรเครดิต ดอกเบี้ย 15–28%/ปี)`, action:'จ่ายคืนให้หมดก่อน DCA — ดอกเบี้ย 20% แพงกว่าผลตอบแทนลงทุน 7–9%', color:'#ff5e5e'});
+  else items.push({priority:9, status:'✅', label:'ไม่มีหนี้ดอกเบี้ยสูง', detail:'ดีมาก', action:'', color:'#3dd68c'});
+
+  // 3. Health insurance (20 pts)
+  const insScore = hasIns ? 20 : 0;
+  score += insScore;
+  if(!hasIns) items.push({priority:3, status:'🔴', label:'ซื้อประกันสุขภาพ', detail:'แพทย์มีความเสี่ยงสูง — ถ้าป่วยหนักไม่มีรายได้ + ต้องจ่ายค่ารักษาเอง', action:'ซื้อประกันสุขภาพเอกชน IPD+OPD วงเงิน 3–5 ล้าน/ปี', color:'#ff5e5e'});
+  else items.push({priority:9, status:'✅', label:'มีประกันสุขภาพแล้ว', detail:'', action:'', color:'#3dd68c'});
+
+  // 4. Life insurance (15 pts)
+  const lifeScore = hasLife ? 15 : 0;
+  score += lifeScore;
+  if(!hasLife) items.push({priority:4, status:'🟡', label:'ซื้อประกันชีวิต/ประกันรายได้', detail:'ถ้ามีครอบครัวพึ่งพิง ควรมี term life อย่างน้อย 10–20 เท่าของรายได้ต่อปี', action:'Term Life 10 ปี ทุนประกัน 3–5 ล้าน เบี้ยไม่แพง', color:'#e8b84b'});
+  else items.push({priority:9, status:'✅', label:'มีประกันชีวิตแล้ว', detail:'', action:'', color:'#3dd68c'});
+
+  // 5. Debt-to-income ratio (10 pts)
+  const totalIncome = gv('r_cf_sal') + gv('r_cf_ot') + gv('r_cf_clinic') + gv('r_cf_other');
+  const dtiRatio = totalIncome > 0 ? (loDebt / totalIncome) : 0;
+  const dtiScore = dtiRatio <= 0.30 ? 10 : dtiRatio <= 0.50 ? 5 : 0;
+  score += dtiScore;
+  if(loDebt > 0 && dtiRatio > 0.40) items.push({priority:5, status:'🟡', label:'หนี้ผ่อนสูงเกินไป', detail:`ผ่อน ${B(loDebt)}/เดือน = ${(dtiRatio*100).toFixed(0)}% ของรายได้ (ควร ≤30%)`, action:'พิจารณา refinance หรือลดค่างวดลง', color:'#e8b84b'});
+
+  score = Math.round(score);
+
+  // Sort by priority
+  items.sort((a,b) => a.priority - b.priority);
+
+  const scoreColor = score >= 80 ? '#3dd68c' : score >= 50 ? '#e8b84b' : '#ff5e5e';
+  const scoreLabel = score >= 80 ? 'สุขภาพการเงินดี ✅ พร้อมลงทุน' : score >= 50 ? 'พอไหว ⚠️ แต่ควรแก้จุดอ่อนก่อน' : 'ต้องแก้ไขก่อนลงทุน 🔴';
+
+  el.innerHTML = `
+    <!-- Score display -->
+    <div style="text-align:center;padding:12px 0 8px">
+      <div style="font-size:.58rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:4px">FINANCIAL HEALTH SCORE</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:3rem;color:${scoreColor};line-height:1">${score}</div>
+      <div style="font-size:.65rem;font-weight:700;color:${scoreColor};margin-top:2px">${scoreLabel}</div>
+    </div>
+
+    <!-- Score bar -->
+    <div style="background:var(--border);border-radius:999px;height:10px;overflow:hidden;margin:8px 0">
+      <div style="width:${score}%;height:10px;background:${scoreColor};border-radius:999px;transition:width .6s ease"></div>
+    </div>
+
+    <!-- Items -->
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+      ${items.filter(i => i.action).map(item => `
+        <div style="background:var(--surface2);border:1px solid ${item.color}30;border-radius:10px;padding:10px 12px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span style="font-size:.85rem">${item.status}</span>
+            <span style="font-size:.68rem;font-weight:700;color:${item.color}">${item.label}</span>
+          </div>
+          ${item.detail ? `<div style="font-size:.6rem;color:var(--muted);line-height:1.5;margin-bottom:4px">${item.detail}</div>` : ''}
+          ${item.action ? `<div style="font-size:.6rem;color:var(--text);line-height:1.5">→ ${item.action}</div>` : ''}
+        </div>`).join('')}
+    </div>
+
+    ${score < 50 ? `<div class="wbox" style="margin-top:8px"><strong>⚠️ แนะนำ:</strong> แก้ไขจุดที่เป็น 🔴 ให้หมดก่อน แล้วค่อยเริ่มลงทุน DCA ครับ การลงทุนขณะที่ "รากฐาน" ยังไม่มั่นคง มีความเสี่ยงสูงที่ต้องถอนออกมาก่อนเวลาและขาดทุน</div>` : ''}
+    ${score >= 80 ? `<div class="sbox" style="margin-top:8px"><strong>✅ พร้อมแล้ว!</strong> พื้นฐานการเงินแข็งแรง สามารถตั้ง DCA ลงทุนระยะยาวได้อย่างมั่นใจ</div>` : ''}`;
+}
+
+// ══════════════════════════════════════════════
+// CASH FLOW PLANNER
+// ══════════════════════════════════════════════
+function updateCashflow(){
+  const el = document.getElementById('cashflow_result');
+  if(!el) return;
+
+  const inc = gv('r_cf_sal') + gv('r_cf_ot') + gv('r_cf_clinic') + gv('r_cf_other');
+  const exp = gv('r_cf_fix') + gv('r_cf_debt') + gv('r_cf_family');
+  const surplus = inc - exp;
+
+  if(inc === 0 && exp === 0){
+    el.innerHTML = '<div style="font-size:.6rem;color:var(--muted)">กรอกรายได้และรายจ่ายเพื่อดูผล</div>';
+    return;
+  }
+
+  const savingRate = inc > 0 ? (surplus / inc * 100) : 0;
+  const recDCA = Math.max(0, Math.floor(surplus * 0.6 / 1000) * 1000); // แนะนำ 60% ของเงินเหลือ
+  const recBuffer = Math.max(0, surplus - recDCA); // 40% เป็น buffer
+
+  const surplusColor = surplus >= 0 ? '#3dd68c' : '#ff5e5e';
+  const rateColor = savingRate >= 30 ? '#3dd68c' : savingRate >= 15 ? '#e8b84b' : '#ff5e5e';
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+      <div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(77,159,255,.2)">
+        <div style="font-size:.5rem;color:var(--muted)">รายได้รวม</div>
+        <div style="font-size:.82rem;font-weight:800;color:#4d9fff;font-family:'DM Mono',monospace">${B(inc)}</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center;border:1px solid rgba(255,94,94,.2)">
+        <div style="font-size:.5rem;color:var(--muted)">รายจ่ายรวม</div>
+        <div style="font-size:.82rem;font-weight:800;color:#ff5e5e;font-family:'DM Mono',monospace">${B(exp)}</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:8px;text-align:center;border:1px solid ${surplusColor}33">
+        <div style="font-size:.5rem;color:var(--muted)">เงินเหลือ</div>
+        <div style="font-size:.82rem;font-weight:800;color:${surplusColor};font-family:'DM Mono',monospace">${B(surplus)}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="font-size:.62rem;color:var(--muted)">Saving Rate</div>
+      <div style="font-size:.72rem;font-weight:800;color:${rateColor};font-family:'DM Mono',monospace">${savingRate.toFixed(0)}%</div>
+    </div>
+    <div style="background:var(--border);border-radius:999px;height:8px;overflow:hidden;margin-bottom:10px">
+      <div style="width:${Math.min(100,Math.max(0,savingRate))}%;height:8px;background:${rateColor};border-radius:999px"></div>
+    </div>
+
+    ${surplus > 0 ? `
+    <div style="background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:12px">
+      <div style="font-size:.62rem;font-weight:700;color:var(--gold);margin-bottom:8px">💡 แนะนำการจัดสรรเงินเหลือ ${B(surplus)}/เดือน</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;font-size:.62rem">
+          <span style="color:var(--muted)">→ DCA ลงทุน (60%)</span>
+          <span style="color:#3dd68c;font-weight:700;font-family:'DM Mono',monospace">${B(recDCA)}/เดือน</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.62rem">
+          <span style="color:var(--muted)">→ สำรองคล่อง (40%)</span>
+          <span style="color:#4d9fff;font-weight:700;font-family:'DM Mono',monospace">${B(recBuffer)}/เดือน</span>
+        </div>
+      </div>
+      <div style="font-size:.58rem;color:var(--muted);margin-top:6px;line-height:1.5">
+        ตั้ง DCA ได้สูงสุด <strong style="color:var(--gold)">${B(recDCA)}/เดือน</strong> โดยยังมี buffer สำหรับค่าใช้จ่ายไม่คาดคิด<br>
+        <strong>ลองกลับไปตั้ง DCA เริ่มต้น = ${B(recDCA)} ในส่วน "ข้อมูลของคุณ" ด้านล่าง</strong>
+      </div>
+    </div>` : `
+    <div class="wbox"><strong>⚠️ รายจ่ายมากกว่ารายได้</strong> ${B(Math.abs(surplus))}/เดือน<br>ต้องลดรายจ่ายหรือเพิ่มรายได้ก่อนเริ่มลงทุน</div>`}
+
+    ${savingRate < 15 && surplus > 0 ? `<div class="wbox" style="margin-top:6px"><strong>⚠️ Saving Rate ต่ำ (${savingRate.toFixed(0)}%)</strong><br>ควรตั้งเป้าอย่างน้อย 20–30% ของรายได้ ลองตรวจสอบว่ามีค่าใช้จ่ายไหนลดได้บ้าง</div>` : ''}`;
+}
+
+// ══════════════════════════════════════════════
+// ACTION CHECKLIST (Tab 6)
+// ══════════════════════════════════════════════
+function renderActionChecklist(dcaStart, target, retireAge, years, annRet){
+  const el = document.getElementById('t_actions');
+  if(!el) return;
+
+  const hiDebt = gv('r_hiDebt');
+  const ef = gv('r_ef');
+  const expense = gv('r_expense') || 30000;
+  const efMonths = expense > 0 ? ef / expense : 0;
+  const hasIns = gv('r_hasIns');
+  const hasLife = gv('r_hasLife');
+  const income = gv('r_income');
+  const marginal = income > 200000 ? getMarginalRate(income) : 0;
+
+  const actions = [];
+  let stepNum = 0;
+
+  // Step 0: High-interest debt
+  if(hiDebt > 0){
+    stepNum++;
+    actions.push({
+      num: stepNum, done: false, urgent: true,
+      title: 'ปิดหนี้ดอกเบี้ยสูง',
+      why: `หนี้ ${B(hiDebt)} ดอกเบี้ย 15–28%/ปี แพงกว่าผลตอบแทนลงทุนที่ได้ การปิดหนี้ = "ลงทุน" ที่ได้ผลตอบแทนแน่นอน`,
+      how: `โอนยอดหนี้ทั้งหมดเข้า repayment plan · จ่ายให้มากที่สุดทุกเดือน · ถ้าเป็น OD ปิดวงเงินทันทีหลังจ่ายหมด`,
+      timeline: `เป้า: ปิดให้หมดภายใน ${Math.ceil(hiDebt/(expense*0.3))} เดือน`,
+    });
+  }
+
+  // Step 1: Emergency Fund
+  if(efMonths < 6){
+    stepNum++;
+    const need = Math.max(0, expense*6 - ef);
+    actions.push({
+      num: stepNum, done: false, urgent: efMonths < 3,
+      title: 'สร้าง Emergency Fund 6 เดือน',
+      why: `ปัจจุบันมี ${efMonths.toFixed(1)} เดือน (${B(ef)}) ต้องเพิ่มอีก ${B(need)} ถึงเป้า ${B(expense*6)}`,
+      how: 'เปิดบัญชีออมทรัพย์ดอกเบี้ยสูง (เช่น TTB ME SAVE) · ตั้ง auto-transfer ทุกเดือน · ห้ามแตะยกเว้นฉุกเฉินจริงๆ',
+      timeline: `ออมเดือนละ ${B(Math.ceil(need/6/1000)*1000)} → ครบใน 6 เดือน`,
+    });
+  } else {
+    stepNum++;
+    actions.push({ num: stepNum, done: true, title: 'Emergency Fund ✅', why: `มี ${efMonths.toFixed(1)} เดือน (${B(ef)}) เพียงพอแล้ว`, how: '', timeline: '' });
+  }
+
+  // Step 2: Health insurance
+  if(!hasIns){
+    stepNum++;
+    actions.push({
+      num: stepNum, done: false, urgent: true,
+      title: 'ซื้อประกันสุขภาพ',
+      why: 'แพทย์มีความเสี่ยงจากการทำงาน + ถ้าป่วยหนักขาดรายได้ ค่ารักษาพยาบาลเอกชนสูงมาก',
+      how: 'ประกันสุขภาพ IPD+OPD วงเงิน 3–5 ล้าน/ปี · เทียบราคาจาก 3 บริษัท · เบี้ยประมาณ 15,000–40,000/ปี ขึ้นกับอายุ',
+      timeline: 'ซื้อภายในเดือนนี้',
+    });
+  } else {
+    stepNum++;
+    actions.push({ num: stepNum, done: true, title: 'ประกันสุขภาพ ✅', why: 'มีแล้ว', how: '', timeline: '' });
+  }
+
+  // Step 3: Life insurance
+  if(!hasLife){
+    stepNum++;
+    actions.push({
+      num: stepNum, done: false, urgent: false,
+      title: 'ซื้อประกันชีวิต (Term Life)',
+      why: 'ถ้ามีครอบครัวที่ต้องดูแล ควรมีทุนประกัน 10–20 เท่าของรายได้ต่อปี',
+      how: 'Term Life 10–20 ปี ทุน 3–5 ล้าน · เบี้ยถูกกว่า Whole Life มาก · ลดหย่อนภาษีได้ด้วย',
+      timeline: 'ภายใน 1–2 เดือนข้างหน้า',
+    });
+  } else {
+    stepNum++;
+    actions.push({ num: stepNum, done: true, title: 'ประกันชีวิต ✅', why: 'มีแล้ว', how: '', timeline: '' });
+  }
+
+  // Step 4: Start DCA
+  stepNum++;
+  actions.push({
+    num: stepNum, done: false, urgent: false,
+    title: `เริ่ม DCA ${B(dcaStart)}/เดือน`,
+    why: `เป้าหมาย: ได้ ${B(target)}/เดือน ณ อายุ ${retireAge} ต้องสะสมพอร์ตด้วยการลงทุนสม่ำเสมอ`,
+    how: `เปิดบัญชีกองทุน (KKP, KBank, BBLAM) · ตั้ง DCA อัตโนมัติ · กระจายใน Global Equity ETF + Gold + Bond ตามสัดส่วนที่แนะนำ`,
+    timeline: 'เริ่มทันทีหลังจบ Step ก่อนหน้า',
+  });
+
+  // Step 5: Tax optimization (if high marginal)
+  if(marginal >= 0.10){
+    stepNum++;
+    actions.push({
+      num: stepNum, done: false, urgent: false,
+      title: 'ลงทุน RMF เพื่อลดหย่อนภาษี',
+      why: `Marginal rate ${(marginal*100).toFixed(0)}% → ทุกบาทที่ลดหย่อน ได้คืน ${(marginal*100).toFixed(0)} สตางค์`,
+      how: 'ซื้อ RMF Global Equity + RMF Gold ในสัดส่วน 60:40 · ดูคำแนะนำละเอียดในแท็บ "ภาษี"',
+      timeline: 'ภายในเดือน ธ.ค. ของปีนี้ (ก่อนสิ้นปีภาษี)',
+    });
+  }
+
+  // Step 6: Annual review
+  stepNum++;
+  actions.push({
+    num: stepNum, done: false, urgent: false,
+    title: 'ตรวจสอบแผนปีละครั้ง (Annual Review)',
+    why: 'สถานการณ์เปลี่ยนทุกปี: รายได้เพิ่ม ภาระลด พอร์ตโตหรือหดตัว ต้อง rebalance',
+    how: 'บันทึกใน "อัพเดทประจำปี" ด้านล่าง · เช็คว่าอยู่ on track หรือไม่ · ปรับ DCA ตามรายได้ใหม่',
+    timeline: 'ทุกเดือนมกราคม',
+  });
+
+  el.innerHTML = `
+    <div class="gbox" style="margin-bottom:12px">
+      <strong>📋 Checklist นี้เรียงตามลำดับความสำคัญ</strong> — ทำจากบนลงล่าง<br>
+      ห้ามข้ามขั้น! ถ้ายังไม่ผ่านข้อ 🔴 อย่าเพิ่งไปข้อถัดไป
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${actions.map(a => `
+        <div style="background:${a.done?'rgba(61,214,140,.04)':'var(--surface2)'};border:1px solid ${a.done?'rgba(61,214,140,.2)':a.urgent?'rgba(255,94,94,.25)':'var(--border)'};border-radius:12px;padding:12px 14px;position:relative;${a.done?'opacity:.7':''}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:${a.how?'8px':'0'}">
+            <div style="width:26px;height:26px;border-radius:50%;background:${a.done?'rgba(61,214,140,.2)':a.urgent?'rgba(255,94,94,.15)':'rgba(232,184,75,.15)'};display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:${a.done?'#3dd68c':a.urgent?'#ff5e5e':'var(--gold)'};font-family:'DM Mono',monospace;flex-shrink:0">${a.done?'✓':a.num}</div>
+            <div style="flex:1">
+              <div style="font-size:.72rem;font-weight:700;color:${a.done?'#3dd68c':'var(--text)'}">${a.title}</div>
+              <div style="font-size:.58rem;color:var(--muted);line-height:1.5;margin-top:2px">${a.why}</div>
+            </div>
+          </div>
+          ${a.how ? `
+          <div style="margin-left:34px">
+            <div style="font-size:.6rem;color:var(--text);line-height:1.6;margin-bottom:4px"><strong>ทำอย่างไร:</strong> ${a.how}</div>
+            ${a.timeline ? `<div style="font-size:.58rem;color:var(--gold);font-family:'DM Mono',monospace">⏱ ${a.timeline}</div>` : ''}
+          </div>` : ''}
+        </div>`).join('')}
+    </div>
+
+    <div class="ibox" style="margin-top:10px">
+      <strong>💡 หลักการ CFO:</strong><br>
+      ① <strong>ปิดรอยรั่วก่อน</strong> — หนี้แพงต้องจ่ายก่อนลงทุน<br>
+      ② <strong>สร้างรากฐาน</strong> — Emergency Fund + ประกัน = "พื้น" ที่มั่นคง<br>
+      ③ <strong>แล้วค่อยสร้างความมั่งคั่ง</strong> — DCA + ลดหย่อนภาษี<br>
+      ④ <strong>ตรวจสอบเป็นระยะ</strong> — ไม่ใช่ตั้งแล้วลืม ต้อง review ทุกปี
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+loadInputs();
+upd();
+updateHealthScore();
+updateCashflow();
+setTimeout(loadReviewHistory, 100);
+</script>
+</body>
+</html>
